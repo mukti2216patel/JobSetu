@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ConfigServer
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/hemaprajapatii/jobsetu_configRepo
+          username: hemaprajapatii
+          password: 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
+          default-label: main
+server:
+  port: 7070
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG

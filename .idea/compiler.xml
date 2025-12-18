@@ -33,11 +33,16 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="ApiGateway" target="17" />
       <module name="AuthService" target="17" />
       <module name="authshared" target="17" />
       <module name="AuthShared" target="17" />
+      <module name="AuthUserService" target="17" />
+      <module name="ConfigServer" target="17" />
+      <module name="DiscoveryService" target="17" />
       <module name="eureka-discovery" target="17" />
       <module name="jobsearch-service" target="17" />
+      <module name="ProfileService" target="17" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">

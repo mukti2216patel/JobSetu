@@ -1,0 +1,22 @@
+spring:
+  mail:
+    host: smtp-relay.brevo.com
+    port: 587
+    username: 9e6b48001@smtp-brevo.com
+    password: xsmtpsib-f423d701ee808e2d9368a597bde54cb9b385a0be5d541999f846dfdb148ff8e5-TDFB7GrVsEbqsmbV
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+        debug: true
+
+#logging:
+#  level:
+#    org.springframework.mail: DEBUG
+#logging:
+#  level:
+#    com.jobsetu.authservice.clients.UserClient: DEBUG
+#    org.springframework.cloud.openfeign: DEBUG
+
