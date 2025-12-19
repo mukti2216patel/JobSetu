@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.jobsetu</groupId>
-    <artifactId>api-gateway</artifactId>
+    <artifactId>ApiGateway</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>api-gateway</name>
-    <description>api-gateway</description>
+    <name>ApiGateway</name>
+    <description>ApiGateway</description>
     <url/>
     <licenses>
         <license/>

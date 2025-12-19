@@ -8,8 +8,8 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="DiscoveryService" />
-        <module name="api-gateway" />
         <module name="AuthUserService" />
+        <module name="ApiGateway" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -19,10 +19,10 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="ApiGateway" options="-parameters" />
       <module name="AuthService" options="-parameters" />
       <module name="AuthUserService" options="-parameters" />
       <module name="DiscoveryService" options="-parameters" />
-      <module name="api-gateway" options="-parameters" />
       <module name="eureka-discovery" options="-parameters" />
     </option>
   </component>
