@@ -1,4 +1,4 @@
-package com.jobsetu.authservice.entities;
+package com.jobsetu.authuserservice.entities;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -1,4 +1,4 @@
-package com.jobsetu.authservice.DTO;
+package com.jobsetu.authuserservice.DTO;
 
 import lombok.Data;
 

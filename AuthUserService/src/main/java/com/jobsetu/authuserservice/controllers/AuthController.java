@@ -1,7 +1,8 @@
-package com.jobsetu.authservice.controllers;
+package com.jobsetu.authuserservice.controllers;
 
 
-import com.jobsetu.authservice.DTO.AuthRequestDTO;
+import com.jobsetu.authuserservice.DTO.AuthRequestDTO;
+//import jakarta.validation.Valid;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 

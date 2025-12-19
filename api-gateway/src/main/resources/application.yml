@@ -1,0 +1,54 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: AuthUserService
+          uri: lb://AUTHUSERSERVICE
+          predicates:
+            - Path=/api/v1/auth/**
+            - Method=GET
+          filters:
+            - StripPrefix=2
+
+  actuator:
+    endpoints:
+      web:
+        exposure:
+          include: health, info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.boot.web: DEBUG
+    org.springframework.cloud.netflix.eureka: DEBUG
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+  instance:
+    healthcheck:
+      enabled: true
+
+management:
+  health:
+    enable:
+      diskspace: true
+      db: true
+      ping: true
+      custom: true
+
+  endpoint:
+    health:
+      show-details: always
+
+
