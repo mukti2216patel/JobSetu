@@ -358,7 +358,7 @@ public class AuthService {
                 })
                 .toList();
 
-        log.info("Total recent users fetched: {}", users.size());
+        log.info("recent users fetched: {}", users.size());
 
         return users;
     }
