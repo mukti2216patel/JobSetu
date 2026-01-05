@@ -9,11 +9,19 @@
         <option value="$PROJECT_DIR$/AuthUserService/pom.xml" />
         <option value="$PROJECT_DIR$/DiscoveryService/pom.xml" />
         <option value="$PROJECT_DIR$/api-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/ConfigServer/pom.xml" />
+        <option value="$PROJECT_DIR$/ApiGateway/pom.xml" />
+        <option value="$PROJECT_DIR$/authshared/pom.xml" />
+        <option value="$PROJECT_DIR$/AuthShared/pom.xml" />
+        <option value="$PROJECT_DIR$/Shared/pom.xml" />
+        <option value="$PROJECT_DIR$/ProfileService/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">
       <set>
         <option value="$PROJECT_DIR$/AuthService/pom.xml" />
+        <option value="$PROJECT_DIR$/AuthShared/pom.xml" />
+        <option value="$PROJECT_DIR$/authshared/pom.xml" />
         <option value="$PROJECT_DIR$/eureka-discovery/pom.xml" />
       </set>
     </option>

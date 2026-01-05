@@ -7,13 +7,26 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="ConfigServer" />
         <module name="DiscoveryService" />
+        <module name="Shared" />
         <module name="AuthUserService" />
         <module name="ApiGateway" />
+      </profile>
+      <profile name="Annotation profile for ProfileService" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
+        </processorPath>
+        <module name="ProfileService" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="AuthService" target="17" />
+      <module name="authshared" target="17" />
+      <module name="AuthShared" target="17" />
       <module name="eureka-discovery" target="17" />
     </bytecodeTargetLevel>
   </component>
@@ -21,8 +34,12 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="ApiGateway" options="-parameters" />
       <module name="AuthService" options="-parameters" />
+      <module name="AuthShared" options="-parameters" />
       <module name="AuthUserService" options="-parameters" />
+      <module name="ConfigServer" options="-parameters" />
       <module name="DiscoveryService" options="-parameters" />
+      <module name="ProfileService" options="-parameters" />
+      <module name="authshared" options="-parameters" />
       <module name="eureka-discovery" options="-parameters" />
     </option>
   </component>
