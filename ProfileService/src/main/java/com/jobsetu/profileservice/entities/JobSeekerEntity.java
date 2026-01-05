@@ -6,9 +6,13 @@ import lombok.*;
 import java.util.List;
 
 @Entity
-@Table(name = "job_seekers", indexes = {
-        @Index(name = "idx_jobseeker_userid", columnList = "user_id")
-})
+@Table(
+        name = "job_seekers",
+        indexes = {
+                @Index(name = "idx_jobseeker_userid", columnList = "user_id"),
+                @Index(name = "idx_jobseeker_current_role", columnList = "current_role")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,9 +24,7 @@ public class JobSeekerEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Comes from AuthUserService (UserEntity.id or UUID)
-     */
+    /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
     private String userId;
 
@@ -45,10 +47,6 @@ public class JobSeekerEntity {
     @Column(name = "experience_level")
     private String experienceLevel; // Fresher / Junior / Mid / Senior
 
-    /**
-     * Education stored as JSON string
-     * (easy to extend without schema change)
-     */
     @Column(columnDefinition = "jsonb")
     private String education;
 
@@ -65,6 +63,7 @@ public class JobSeekerEntity {
 
     private String currentLocation;
 
+    @Column(name = "current_role")
     private String currentRole;
 
     private Double expectedSalaryMin;

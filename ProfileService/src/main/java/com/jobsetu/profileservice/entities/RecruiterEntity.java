@@ -4,10 +4,13 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "recruiters", indexes = {
-        @Index(name = "idx_recruiter_userid", columnList = "user_id"),
-        @Index(name = "idx_recruiter_company", columnList = "company_id")
-})
+@Table(
+        name = "recruiters",
+        indexes = {
+                @Index(name = "idx_recruiter_userid", columnList = "user_id"),
+                @Index(name = "idx_recruiter_company", columnList = "company_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,12 +22,11 @@ public class RecruiterEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Comes from AuthUserService
-     */
+    /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
     private String userId;
 
+    /* Reference to CompanyEntity */
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
