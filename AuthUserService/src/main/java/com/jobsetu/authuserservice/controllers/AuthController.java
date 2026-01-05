@@ -50,7 +50,6 @@ public class AuthController {
         }
     }
 
-
     @PostMapping("/verify-otp")
     public ResponseEntity<?> verifyOtp(@Valid @RequestBody OtpRequestDTO request) {
         String token = authService.verifyOtp(request.getEmail(), request.getOtp());

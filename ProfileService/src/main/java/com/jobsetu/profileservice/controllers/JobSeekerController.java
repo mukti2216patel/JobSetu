@@ -5,6 +5,7 @@ import com.jobsetu.profileservice.DTO.JobSeekerDTO;
 import com.jobsetu.profileservice.services.JobSeekerService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/profile/jobseeker")
 @RequiredArgsConstructor
+@Slf4j
 public class JobSeekerController {
 
     private final JobSeekerService jobSeekerService;
@@ -22,20 +24,17 @@ public class JobSeekerController {
     }
 
     @PostMapping
-    public ResponseEntity<JobSeekerEntity> createProfile(
-            @RequestBody JobSeekerDTO jobSeekerDTO,
+    public ResponseEntity<?> createJobSeeker(
+            String userId,
             HttpServletRequest request
     ) {
-        String userId = request.getHeader("X-USER-ID");
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        log.info("Inside createJobSeeker profile for userId: {}", userId);
+        try {
+            jobSeekerService.createJobSeekerProfile(Long.valueOf(userId));
+            return ResponseEntity.status(HttpStatus.CREATED).body("JobSeeker profile created successfully");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
-
-        JobSeekerEntity profile =
-                jobSeekerService.createJobSeekerProfile(userId, jobSeekerDTO);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(profile);
     }
 
 }

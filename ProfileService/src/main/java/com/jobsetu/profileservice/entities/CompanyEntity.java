@@ -9,11 +9,7 @@ import java.time.OffsetDateTime;
 
 @Entity
 @Table(
-        name = "companies",
-        indexes = {
-                @Index(name = "idx_company_name", columnList = "name"),
-                @Index(name = "idx_company_verified", columnList = "is_verified")
-        }
+        name = "companies"
 )
 @Getter
 @Setter
@@ -37,19 +33,17 @@ public class CompanyEntity {
     private String industry;
 
     @Column(length = 50)
-    private String companySize; // 1-10, 11-50, 51-200 etc.
+    private String companySize;
 
     @Column(length = 200)
     private String website;
 
-    /* Branding */
     @Column(name = "logo_url")
     private String logoUrl;
 
     @Column(name = "banner_url")
     private String bannerUrl;
 
-    /* Location */
     private String country;
     private String state;
     private String city;
@@ -57,13 +51,11 @@ public class CompanyEntity {
     @Column(name = "headquarter_location")
     private String headquarterLocation;
 
-    /* Verification */
     @Column(name = "is_verified")
     private Boolean isVerified = false;
 
     private String verificationReason;
 
-    /* Audit */
     @CreationTimestamp
     private OffsetDateTime createdAt;
 

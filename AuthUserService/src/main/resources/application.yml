@@ -12,6 +12,11 @@ spring:
             enable: true
         debug: true
 
-logging:
-  level:
-    org.springframework.mail: DEBUG
+#logging:
+#  level:
+#    org.springframework.mail: DEBUG
+#logging:
+#  level:
+#    com.jobsetu.authservice.clients.UserClient: DEBUG
+#    org.springframework.cloud.openfeign: DEBUG
+

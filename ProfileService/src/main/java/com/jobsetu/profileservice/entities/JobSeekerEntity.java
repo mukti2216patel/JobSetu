@@ -7,11 +7,7 @@ import java.util.List;
 
 @Entity
 @Table(
-        name = "job_seekers",
-        indexes = {
-                @Index(name = "idx_jobseeker_userid", columnList = "user_id"),
-                @Index(name = "idx_jobseeker_current_role", columnList = "current_role")
-        }
+        name = "job_seekers"
 )
 @Getter
 @Setter
@@ -26,7 +22,7 @@ public class JobSeekerEntity {
 
     /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
-    private String userId;
+    private Long userId;
 
     private String headline;
 
@@ -45,7 +41,7 @@ public class JobSeekerEntity {
     private Double totalExperience;
 
     @Column(name = "experience_level")
-    private String experienceLevel; // Fresher / Junior / Mid / Senior
+    private String experienceLevel;
 
     @Column(columnDefinition = "jsonb")
     private String education;
@@ -63,7 +59,7 @@ public class JobSeekerEntity {
 
     private String currentLocation;
 
-    @Column(name = "current_role")
+    @Column(name = "current_job_role")
     private String currentRole;
 
     private Double expectedSalaryMin;

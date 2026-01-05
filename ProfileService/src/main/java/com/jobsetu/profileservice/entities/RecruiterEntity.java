@@ -5,11 +5,7 @@ import lombok.*;
 
 @Entity
 @Table(
-        name = "recruiters",
-        indexes = {
-                @Index(name = "idx_recruiter_userid", columnList = "user_id"),
-                @Index(name = "idx_recruiter_company", columnList = "company_id")
-        }
+        name = "recruiters"
 )
 @Getter
 @Setter
@@ -24,7 +20,7 @@ public class RecruiterEntity {
 
     /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
-    private String userId;
+    private Long userId;
 
     /* Reference to CompanyEntity */
     @Column(name = "company_id", nullable = false)

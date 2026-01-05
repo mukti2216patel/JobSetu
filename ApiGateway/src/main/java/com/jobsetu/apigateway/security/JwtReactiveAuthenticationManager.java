@@ -34,7 +34,7 @@ public class JwtReactiveAuthenticationManager implements ReactiveAuthenticationM
             log.info("userId extracted: {}", userId);
 
             List<SimpleGrantedAuthority> authorities =
-                    List.of(new SimpleGrantedAuthority("ROLE_USER"));  // default authority
+                    List.of(new SimpleGrantedAuthority("ROLE_USER"));
             log.info("authorities: {}", authorities);
             JwtAuthenticationToken auth = new JwtAuthenticationToken(claims, authorities);
             log.info("auth: {}", auth);

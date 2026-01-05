@@ -1,6 +1,5 @@
 package com.jobsetu.authuserservice.services;
 
-import com.jobsetu.authuserservice.DTO.JobSeekerProfileRequest;
 import com.jobsetu.authuserservice.DTO.LoginRequestDTO;
 import com.jobsetu.authuserservice.DTO.SignupRequestDTO;
 import com.jobsetu.authuserservice.DTO.UserDTO;
@@ -12,7 +11,6 @@ import com.jobsetu.authuserservice.exception.UserExistsException;
 import com.jobsetu.authuserservice.exception.UserNotFoundException;
 import com.jobsetu.authuserservice.repository.AuthRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -70,6 +68,9 @@ public class AuthService {
         UserEntity user = authRepository.findByEmail(dto.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        log.info(String.valueOf(user));
+        log.info(String.valueOf(user.isEmailVerified()));
+
         if (!user.isEmailVerified()) {
             throw new RuntimeException("Email is not verified. Please verify your email before completing profile.");
         }
@@ -83,14 +84,17 @@ public class AuthService {
         user.setCity(dto.getCity());
         user.setRole(dto.getRole());
 
+        log.info("User created with role: {}", dto.getRole());
+
         if (dto.getRole() == UserRole.JOBSEEKER) {
-            JobSeekerProfileRequest req = new JobSeekerProfileRequest();
-            req.setUserId(user.getId().toString());
-            req.setFirstName(user.getFirstName());
-            req.setLastName(user.getLastName());
-            req.setPhoneNumber(user.getPhoneNumber());
-            req.setCountryCode(user.getPhoneCode());
-            userClient.createJobSeeker(req);
+            log.info("inside jobseeker role");
+            userClient.createJobSeeker(user.getId().toString());
+            log.info("user client worked for jobseeker");
+        }
+        else
+        {
+            userClient.createRecruiter(user.getId().toString());
+            log.info("User client worked for recruiter");
         }
 
         return authRepository.save(user);

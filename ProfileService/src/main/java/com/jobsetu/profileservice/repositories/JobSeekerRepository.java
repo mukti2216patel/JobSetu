@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface JobSeekerRepository extends JpaRepository<JobSeekerEntity, Long> {
 
-    boolean existsByUserId(String userId);
+    boolean existsByUserId(Long userId);
 
     Optional<JobSeekerEntity> findByUserId(String userId);
 }
