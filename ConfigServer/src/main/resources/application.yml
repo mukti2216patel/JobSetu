@@ -5,9 +5,9 @@ spring:
     config:
       server:
         git:
-          uri: https://github.com/mukti2216patel/jobsetu-config-server
-          username: mukti2216patel
-          password: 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
+          uri: ${CONFIG_REPO_URL}
+          username: ${GITHUB_USERNAME}
+          password: ${GITHUB_PAT}
           default-label: main
 server:
   port: 7070
