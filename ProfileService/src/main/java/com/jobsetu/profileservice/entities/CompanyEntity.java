@@ -4,13 +4,10 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.OffsetDateTime;
 
 @Entity
-@Table(
-        name = "companies"
-)
+@Table(name = "companies")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -45,16 +42,27 @@ public class CompanyEntity {
     private String bannerUrl;
 
     private String country;
+    private String foundedYear;
     private String state;
     private String city;
 
     @Column(name = "headquarter_location")
     private String headquarterLocation;
 
-    @Column(name = "is_verified")
-    private Boolean isVerified = false;
-
     private String verificationReason;
+
+    @Column(name = "registration_doc_url")
+    private String registrationDocUrl;
+
+    @Column(name = "tax_doc_url")
+    private String taxDocUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "verification_status", length = 20)
+    private CompanyStatus verificationStatus = CompanyStatus.PENDING;
+
+    @Column(name = "address_proof_url")
+    private String addressProofUrl;
 
     @CreationTimestamp
     private OffsetDateTime createdAt;
@@ -62,3 +70,4 @@ public class CompanyEntity {
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
 }
+

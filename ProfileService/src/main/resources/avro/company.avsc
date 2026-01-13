@@ -1,0 +1,22 @@
+{
+  "namespace": "com.jobsetu.events",
+  "type": "record",
+  "name": "CompanyEvent",
+  "fields": [
+    { "name": "id", "type": "long" },
+    { "name": "name", "type": "string" },
+    { "name": "description", "type": "string" },
+    { "name": "industry", "type": "string" },
+    { "name": "companySize", "type": "string" },
+    { "name": "foundedYear", "type": "string" },
+    { "name": "website", "type": ["null", "string"], "default": null },
+    { "name": "country", "type": "string" },
+    { "name": "state", "type": "string" },
+    { "name": "city", "type": "string" },
+    { "name": "headquarterLocation", "type": "string" },
+    { "name": "registrationDocUrl", "type": ["null", "string"], "default": null },
+    { "name": "taxDocUrl", "type": ["null", "string"], "default": null },
+    { "name": "addressProofUrl", "type": ["null", "string"], "default": null },
+    { "name": "email", "type": ["null", "string"], "default" :  null}
+  ]
+}

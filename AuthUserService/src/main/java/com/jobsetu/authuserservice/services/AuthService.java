@@ -1,8 +1,6 @@
 package com.jobsetu.authuserservice.services;
 
-import com.jobsetu.authuserservice.DTO.LoginRequestDTO;
-import com.jobsetu.authuserservice.DTO.SignupRequestDTO;
-import com.jobsetu.authuserservice.DTO.UserDTO;
+import com.jobsetu.authuserservice.DTO.*;
 import com.jobsetu.authuserservice.clients.UserClient;
 import com.jobsetu.authuserservice.entities.UserEntity;
 import com.jobsetu.authuserservice.entities.UserRole;
@@ -10,17 +8,22 @@ import com.jobsetu.authuserservice.entities.UserStatus;
 import com.jobsetu.authuserservice.exception.UserExistsException;
 import com.jobsetu.authuserservice.exception.UserNotFoundException;
 import com.jobsetu.authuserservice.repository.AuthRepository;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -30,51 +33,71 @@ public class AuthService {
     private final AuthRepository authRepository;
     private final JavaMailSender mailSender;
     private final JwtService jwtService;
+    @Autowired
+    private final RedisTemplate<String, String> redisTemplate;
+
     private UserClient userClient;
 
-    private final Map<String, OtpEntry> otpStore = new ConcurrentHashMap<>();
-    private static final long OTP_TTL_SECONDS = 300; // 5 min
-
-    public void login(LoginRequestDTO request) {
-        String email = request.getEmail().toLowerCase();
-        UserEntity user = authRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User does not exist. Please sign up."));
-        sendOtpEmail(email, AuthAction.LOGIN);
-        log.info("LOGIN OTP sent to {}", email);
+    @Autowired
+    public void setUserClient(UserClient userClient) {
+        this.userClient = userClient;
     }
+
+    private static final long OTP_TTL_SECONDS = 300;
+    private static final long VERIFIED_TTL_SECONDS = 900;
 
     public void signup(SignupRequestDTO request) {
         String email = request.getEmail().toLowerCase();
-        if (authRepository.findByEmail(email).isPresent()) throw new UserExistsException("User already exists. Please log in.");
-        createUser(email);
-        sendOtpEmail(email, AuthAction.SIGNUP);
+        log.info("Starting signup process for email: {}", email);
+
+        if (authRepository.findByEmail(email).isPresent()) {
+            log.warn("User with email {} already exists.", email);
+            throw new UserExistsException("User already exists. Please log in.");
+        }
+
+        String otp = generateOtp();
+        redisTemplate.opsForValue().set("signup:otp:" + email, otp, OTP_TTL_SECONDS, TimeUnit.SECONDS);
+
+        log.info("Generated OTP for signup: {}", otp);
+        sendOtpEmail(email, otp, AuthAction.SIGNUP);
         log.info("SIGNUP OTP sent to {}", email);
     }
 
-    public String verifyOtp(String email, String otp) {
+    public String verifySignupOtp(String email, String otp) {
         email = email.toLowerCase();
-        OtpEntry entry = otpStore.get(email);
-        if (entry == null || entry.expiresAt < Instant.now().getEpochSecond()) throw new RuntimeException("OTP expired or not found");
-        if (!entry.otp.equals(otp)) throw new RuntimeException("Invalid OTP");
-        otpStore.remove(email);
-        UserEntity user = markEmailVerified(email);
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("userId", user.getId());
-        return jwtService.generateToken(email, claims);
-    }
+        log.info("Verifying signup OTP for email: {}", email);
 
-    public UserEntity completeProfile(UserDTO dto) {
-
-        UserEntity user = authRepository.findByEmail(dto.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        log.info(String.valueOf(user));
-        log.info(String.valueOf(user.isEmailVerified()));
-
-        if (!user.isEmailVerified()) {
-            throw new RuntimeException("Email is not verified. Please verify your email before completing profile.");
+        String storedOtp = redisTemplate.opsForValue().get("signup:otp:" + email);
+        if (storedOtp == null) {
+            log.warn("OTP not found or expired for email: {}", email);
+            throw new RuntimeException("OTP expired or not found");
+        }
+        if (!storedOtp.equals(otp)) {
+            log.warn("Invalid OTP entered for email: {}", email);
+            throw new RuntimeException("Invalid OTP");
         }
 
+        redisTemplate.delete("signup:otp:" + email);
+        redisTemplate.opsForValue().set("signup:verified:" + email, "true", VERIFIED_TTL_SECONDS, TimeUnit.SECONDS);
+
+        log.info("Signup OTP verified successfully for email: {}", email);
+        return "Email verified successfully. Please complete your profile.";
+    }
+
+    public String completeProfile(UserDTO dto) {
+        String email = dto.getEmail().toLowerCase();
+        log.info("Completing profile for email: {}", email);
+
+        String verified = redisTemplate.opsForValue().get("signup:verified:" + email);
+        if (!"true".equals(verified)) {
+            log.warn("Email verification expired or not found for email: {}", email);
+            throw new RuntimeException("Email is not verified or verification expired.");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setEmail(email);
+        user.setStatus(UserStatus.ACTIVE);
+        user.setEmailVerified(true);
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
         user.setPhoneCode(dto.getPhoneCode());
@@ -84,51 +107,82 @@ public class AuthService {
         user.setCity(dto.getCity());
         user.setRole(dto.getRole());
 
-        log.info("User created with role: {}", dto.getRole());
+        UserEntity savedUser = authRepository.save(user);
 
-        if (dto.getRole() == UserRole.JOBSEEKER) {
-            log.info("inside jobseeker role");
-            userClient.createJobSeeker(user.getId().toString());
-            log.info("user client worked for jobseeker");
-        }
-        else
-        {
-            userClient.createRecruiter(user.getId().toString());
-            log.info("User client worked for recruiter");
+        try {
+            if (dto.getRole() == UserRole.JOBSEEKER) {
+                userClient.createJobSeeker(savedUser.getId());
+            } else {
+                userClient.createRecruiter(savedUser.getId());
+            }
+            log.info("Role-specific profile created for user: {}", savedUser.getEmail());
+        } catch (Exception e) {
+            log.error("Error creating role-specific profile: {}", e.getMessage());
+            throw new RuntimeException("Failed to create role-specific profile");
         }
 
-        return authRepository.save(user);
+        redisTemplate.delete("signup:verified:" + email);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", user.getId());
+        log.info("Login successful for user: {}", user.getEmail());
+        return jwtService.generateToken(email, claims);
     }
 
+    public void login(LoginRequestDTO request) {
+        String email = request.getEmail().toLowerCase();
+        log.info("Starting login process for email: {}", email);
 
-    private UserEntity createUser(String email) {
-        UserEntity user = new UserEntity();
-        user.setEmail(email);
-        user.setStatus(UserStatus.INACTIVE);
-        user.setEmailVerified(false);
-        return authRepository.save(user);
+        UserEntity user = authRepository.findByEmail(email)
+                .orElseThrow(() -> {
+                    log.warn("User with email {} does not exist.", email);
+                    return new UserNotFoundException("User does not exist. Please sign up.");
+                });
+
+        String otp = generateOtp();
+        redisTemplate.opsForValue().set("login:otp:" + email, otp, OTP_TTL_SECONDS, TimeUnit.SECONDS);
+
+        log.info("Generated OTP for login: {}", otp);
+        sendOtpEmail(email, otp, AuthAction.LOGIN);
+        log.info("LOGIN OTP sent to {}", email);
     }
 
-    private UserEntity markEmailVerified(String email) {
+    public String verifyLoginOtp(String email, String otp) {
+        email = email.toLowerCase();
+        log.info("Verifying login OTP for email: {}", email);
+
+        String storedOtp = redisTemplate.opsForValue().get("login:otp:" + email);
+        if (storedOtp == null) {
+            log.warn("OTP not found or expired for email: {}", email);
+            throw new RuntimeException("OTP expired or not found");
+        }
+        if (!storedOtp.equals(otp)) {
+            log.warn("Invalid OTP entered for email: {}", email);
+            throw new RuntimeException("Invalid OTP");
+        }
+
+        // OTP verified, remove it
+        redisTemplate.delete("login:otp:" + email);
+
         UserEntity user = authRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        user.setEmailVerified(true);
-        user.setStatus(UserStatus.ACTIVE);
-        return authRepository.save(user);
+
+        // Generate JWT
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", user.getId());
+        log.info("Login successful for user: {}", user.getEmail());
+        return jwtService.generateToken(email, claims);
     }
 
-    public void sendOtpEmail(String email, AuthAction action) {
-        String otp = generateOtp();
-        long expiry = Instant.now().plusSeconds(OTP_TTL_SECONDS).getEpochSecond();
-        otpStore.put(email, new OtpEntry(otp, expiry));
-
+    private void sendOtpEmail(String email, String otp, AuthAction action) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom("\"JobSetu\" <mukti2006patel@gmail.com>");
         message.setTo(email);
         message.setSubject("JobSetu - OTP Verification");
         message.setText(buildEmailBody(otp, action));
 
+        log.info("Sending OTP email to: {}", email);
         mailSender.send(message);
+        log.info("OTP email sent successfully to: {}", email);
     }
 
     private String buildEmailBody(String otp, AuthAction action) {
@@ -144,8 +198,12 @@ public class AuthService {
                 """.formatted(action.name(), otp);
     }
 
-    private String generateOtp() { return String.valueOf(new Random().nextInt(900000) + 100000); }
+    private String generateOtp() {
+        String otp = String.valueOf(new Random().nextInt(900000) + 100000);
+        log.info("Generated OTP: {}", otp);
+        return otp;
+    }
 
-    private record OtpEntry(String otp, long expiresAt) {}
+
     public enum AuthAction { LOGIN, SIGNUP }
 }

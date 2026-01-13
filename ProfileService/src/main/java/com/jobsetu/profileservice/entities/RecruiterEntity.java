@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(
-        name = "recruiters"
-)
+@Table(name = "recruiters")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,13 +16,12 @@ public class RecruiterEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
     private Long userId;
 
-    /* Reference to CompanyEntity */
-    @Column(name = "company_id", nullable = false)
-    private Long companyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private CompanyEntity company;
 
     private String designation;
 
@@ -39,4 +36,7 @@ public class RecruiterEntity {
 
     @Column(name = "is_company_verified")
     private Boolean isCompanyVerified = false;
+
+    @Column(name="profile_completed")
+    private Boolean profileCompleted = false;
 }

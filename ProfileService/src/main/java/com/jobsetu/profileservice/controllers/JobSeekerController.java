@@ -23,14 +23,14 @@ public class JobSeekerController {
         return ResponseEntity.ok("JobSeeker Profile Service is up and running!");
     }
 
-    @PostMapping
-    public ResponseEntity<?> createJobSeeker(
-            String userId,
+    @PostMapping("/{userId}")
+    public ResponseEntity<String> createJobSeeker(
+            @PathVariable  Long userId,
             HttpServletRequest request
     ) {
         log.info("Inside createJobSeeker profile for userId: {}", userId);
         try {
-            jobSeekerService.createJobSeekerProfile(Long.valueOf(userId));
+            jobSeekerService.createJobSeekerProfile(userId);
             return ResponseEntity.status(HttpStatus.CREATED).body("JobSeeker profile created successfully");
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());

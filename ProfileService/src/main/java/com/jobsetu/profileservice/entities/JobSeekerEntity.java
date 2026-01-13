@@ -43,7 +43,6 @@ public class JobSeekerEntity {
     @Column(name = "experience_level")
     private String experienceLevel;
 
-    @Column(columnDefinition = "jsonb")
     private String education;
 
     @Column(length = 1000)

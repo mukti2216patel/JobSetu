@@ -3,9 +3,11 @@ package com.jobsetu.apigateway.filters;
 import com.jobsetu.apigateway.security.JwtAuthenticationToken;
 import com.jobsetu.apigateway.security.JwtReactiveAuthenticationManager;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
@@ -14,6 +16,7 @@ import reactor.core.publisher.Mono;
 import java.util.Map;
 
 @Slf4j
+@Order(-100)
 public class JwtAuthFilter implements WebFilter {
 
     private final JwtReactiveAuthenticationManager authenticationManager;
@@ -40,14 +43,16 @@ public class JwtAuthFilter implements WebFilter {
         return authenticationManager.authenticate(authToken)
                 .flatMap(auth -> {
                     Map<String, Object> claims = (Map<String, Object>) auth.getPrincipal();
-                    String userId = claims.get("userId").toString();
-
+                    String userId = claims.get("id").toString();
+                    String email = claims.get("sub").toString();
                     log.info("Authenticated userId: {}", userId);
                     log.info("Authorities: {}", auth.getAuthorities());
 
                     ServerWebExchange mutatedExchange = exchange.mutate()
                             .request(r -> r.headers(h -> {
                                 h.remove("X-USER-ID");
+                                h.remove("X-USER-EMAIL");
+                                h.add("X-USER-EMAIL" , email);
                                 h.add("X-USER-ID", userId);
                             }))
                             .build();

@@ -30,8 +30,8 @@ public class JwtReactiveAuthenticationManager implements ReactiveAuthenticationM
             Claims claims = jwtUtil.getClaims(token);
             log.info("claims extracted: {}", claims);
 
-            Long userId = Long.parseLong(claims.get("userId").toString());
-            log.info("userId extracted: {}", userId);
+            Long userId = Long.parseLong(claims.get("id").toString());
+            log.info("id extracted: {}", userId);
 
             List<SimpleGrantedAuthority> authorities =
                     List.of(new SimpleGrantedAuthority("ROLE_USER"));

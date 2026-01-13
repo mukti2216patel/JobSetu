@@ -21,7 +21,7 @@ public class JwtUtil {
     public String generateToken(String subject, Map<String, Object> claims) {
         return Jwts.builder()
                 .setSubject(subject)
-                .setClaims(claims)
+                .addClaims(claims)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(secretKey)

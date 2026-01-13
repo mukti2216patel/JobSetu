@@ -1,0 +1,9 @@
+{
+  "namespace": "com.jobsetu.events",
+  "type": "record",
+  "name": "CompanyVerificationEvent",
+  "fields": [
+    {"name": "companyId", "type": "long"},
+    {"name": "status", "type": "string"}
+  ]
+}

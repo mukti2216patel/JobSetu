@@ -1,0 +1,103 @@
+package com.jobsetu.profileservice.services;
+
+import com.jobsetu.events.CompanyEvent;
+import com.jobsetu.profileservice.DTO.CompanyDTO;
+import com.jobsetu.profileservice.entities.CompanyEntity;
+import com.jobsetu.profileservice.entities.CompanyStatus;
+import com.jobsetu.profileservice.kafka.CompanyEventProducer;
+import com.jobsetu.profileservice.repositories.CompanyRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CompanyService {
+
+    private final CompanyRepository companyRepository;
+    private final FileUploadService fileUploadService;
+    private final CompanyEventProducer producer;
+
+    public List<CompanyEntity> getAllCompany()
+    {
+        List<CompanyEntity> allVerifiedCompanies = companyRepository.findByVerificationStatus(CompanyStatus.APPROVED);
+        log.info(allVerifiedCompanies.toString());
+        return allVerifiedCompanies;
+    }
+
+    @Transactional
+    public CompanyEntity createCompany(CompanyDTO companyDTO, Long userId, String email) {
+
+        log.info("Creating company profile for userId={} email={}", userId, email);
+
+        CompanyEntity companyEntity = CompanyEntity.builder()
+                .name(companyDTO.getName())
+                .description(companyDTO.getDescription())
+                .industry(companyDTO.getIndustry())
+                .companySize(companyDTO.getCompanySize())
+                .foundedYear(companyDTO.getFoundedYear())
+                .website(companyDTO.getWebsite())
+                .country(companyDTO.getCountry())
+                .state(companyDTO.getState())
+                .city(companyDTO.getCity())
+                .headquarterLocation(companyDTO.getHeadquarterLocation())
+                .verificationStatus(CompanyStatus.PENDING)
+                .build();
+
+        CompanyEntity savedEntity = companyRepository.save(companyEntity);
+
+        List<MultipartFile> docs = companyDTO.getDocuments();
+        if (docs == null || docs.size() != 3) {
+            throw new IllegalArgumentException("Exactly 3 documents are required");
+        }
+
+        String basePath = "companies/" + savedEntity.getId();
+
+        if (!docs.get(0).isEmpty()) {
+            savedEntity.setRegistrationDocUrl(
+                    fileUploadService.uploadFile(docs.get(0), basePath + "/registration")
+            );
+        }
+
+        if (!docs.get(1).isEmpty()) {
+            savedEntity.setTaxDocUrl(
+                    fileUploadService.uploadFile(docs.get(1), basePath + "/tax")
+            );
+        }
+
+        if (!docs.get(2).isEmpty()) {
+            savedEntity.setAddressProofUrl(
+                    fileUploadService.uploadFile(docs.get(2), basePath + "/address")
+            );
+        }
+
+        CompanyEntity finalEntity = companyRepository.save(savedEntity);
+
+        CompanyEvent event = CompanyEvent.newBuilder()
+                .setId(finalEntity.getId())
+                .setName(finalEntity.getName())
+                .setDescription(finalEntity.getDescription())
+                .setIndustry(finalEntity.getIndustry())
+                .setCompanySize(finalEntity.getCompanySize())
+                .setFoundedYear(finalEntity.getFoundedYear())
+                .setWebsite(finalEntity.getWebsite())
+                .setCountry(finalEntity.getCountry())
+                .setState(finalEntity.getState())
+                .setCity(finalEntity.getCity())
+                .setHeadquarterLocation(finalEntity.getHeadquarterLocation())
+                .setRegistrationDocUrl(finalEntity.getRegistrationDocUrl())
+                .setTaxDocUrl(finalEntity.getTaxDocUrl())
+                .setAddressProofUrl(finalEntity.getAddressProofUrl())
+                .setEmail(email)
+                .build();
+
+        producer.sendCompanyEvent(event);
+
+        return finalEntity;
+    }
+
+}
