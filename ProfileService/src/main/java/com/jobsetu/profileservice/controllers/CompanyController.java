@@ -1,10 +1,11 @@
 package com.jobsetu.profileservice.controllers;
 
 import com.jobsetu.events.CompanyEvent;
-import com.jobsetu.profileservice.DTO.CompanyDTO;
-import com.jobsetu.profileservice.entities.CompanyEntity;
+import com.jobsetu.profileservice.DTO.*;
+import com.jobsetu.profileservice.entities.*;
 import com.jobsetu.profileservice.kafka.CompanyEventProducer;
 import com.jobsetu.profileservice.services.CompanyService;
+import com.jobsetu.profileservice.services.RecruiterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -20,6 +21,13 @@ import java.util.List;
 public class CompanyController {
 
     private final CompanyService companyService;
+    private final RecruiterService recruiterService;
+
+    @GetMapping("/{companyId}")
+    public  CompanyDTO getCompanyById(@PathVariable String companyId)
+    {
+        return companyService.getCompany(companyId);
+    }
 
     @GetMapping("/verified")
     public ResponseEntity<List<CompanyEntity>>  getAllCompany()
@@ -42,4 +50,18 @@ public class CompanyController {
         companyService.createCompany(companyDTO , Long.valueOf(id) , email);
         return ResponseEntity.ok("Company created successfully and event sent to admin!");
     }
+
+    @PutMapping("/update")
+    public ResponseEntity<?> updateCompany(@Valid @RequestBody UpdateCompanyDTO companyDTO , @RequestHeader("X-USER-ID") String userId)
+    {
+        recruiterService.updateCompany(companyDTO , Long.valueOf(userId));
+        return ResponseEntity.ok("Company updated successfully");
+    }
+
+    @GetMapping("/pending/count")
+    public ResponseEntity<StatsResponseDTO> getPendingCount()
+    {
+        return ResponseEntity.ok(companyService.getPendingCompanyStats());
+    }
 }
+

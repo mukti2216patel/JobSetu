@@ -51,17 +51,17 @@ public class CompanyEntity {
 
     private String verificationReason;
 
-    @Column(name = "registration_doc_url")
+    @Column(name = "registration_doc_url" , columnDefinition = "TEXT")
     private String registrationDocUrl;
 
-    @Column(name = "tax_doc_url")
+    @Column(name = "tax_doc_url" , columnDefinition = "TEXT")
     private String taxDocUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", length = 20)
     private CompanyStatus verificationStatus = CompanyStatus.PENDING;
 
-    @Column(name = "address_proof_url")
+    @Column(name = "address_proof_url" , columnDefinition = "TEXT")
     private String addressProofUrl;
 
     @CreationTimestamp

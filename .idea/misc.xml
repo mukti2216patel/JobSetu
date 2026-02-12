@@ -16,10 +16,17 @@
         <option value="$PROJECT_DIR$/Shared/pom.xml" />
         <option value="$PROJECT_DIR$/ProfileService/pom.xml" />
         <option value="$PROJECT_DIR$/AdminService/pom.xml" />
+        <option value="$PROJECT_DIR$/JobPostService/pom.xml" />
+        <option value="$PROJECT_DIR$/AuditService/pom.xml" />
+        <option value="$PROJECT_DIR$/Audit-common/pom.xml" />
+        <option value="$PROJECT_DIR$/audit-common/pom.xml" />
+        <option value="$PROJECT_DIR$/JobApplicationService/pom.xml" />
+        <option value="$PROJECT_DIR$/JobSearchService/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">
       <set>
+        <option value="$PROJECT_DIR$/Audit-common/pom.xml" />
         <option value="$PROJECT_DIR$/AuthService/pom.xml" />
         <option value="$PROJECT_DIR$/AuthShared/pom.xml" />
         <option value="$PROJECT_DIR$/authshared/pom.xml" />

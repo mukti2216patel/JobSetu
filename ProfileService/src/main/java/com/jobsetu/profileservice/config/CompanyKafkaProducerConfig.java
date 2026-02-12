@@ -15,13 +15,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
-public class KafkaProducerConfig {
+public class CompanyKafkaProducerConfig {
 
     private final String bootstrapServers = "localhost:9092";
     private final String schemaRegistryUrl = "http://localhost:8081";
 
     @Bean
-    public ProducerFactory<String, CompanyEvent> producerFactory() {
+    public ProducerFactory<String, CompanyEvent> companyProducerFactory() {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
@@ -30,8 +30,8 @@ public class KafkaProducerConfig {
         return new DefaultKafkaProducerFactory<>(configProps);
     }
 
-    @Bean
+    @Bean("companyKafkaTemplate")
     public KafkaTemplate<String, CompanyEvent> kafkaTemplate() {
-        return new KafkaTemplate<>(producerFactory());
+        return new KafkaTemplate<>(companyProducerFactory());
     }
 }

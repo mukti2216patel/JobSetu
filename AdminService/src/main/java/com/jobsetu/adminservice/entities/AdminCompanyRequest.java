@@ -28,6 +28,7 @@ public class AdminCompanyRequest {
     private Long companyId;
     private String name;
     private String email;
+    @Column(columnDefinition = "TEXT")
     private String description;
     private String industry;
     private String companySize;
@@ -36,8 +37,11 @@ public class AdminCompanyRequest {
     private String country;
     private String state;
     private String city;
+    @Column(columnDefinition = "TEXT")
     private String headquarterLocation;
+    @Column(columnDefinition = "TEXT")
     private String registrationDocUrl;
+    @Column(columnDefinition = "TEXT")
     private String taxDocUrl;
     private String addressProofUrl;
 

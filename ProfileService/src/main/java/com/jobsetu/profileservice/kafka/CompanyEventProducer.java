@@ -11,10 +11,10 @@ public class CompanyEventProducer {
     private static final String TOPIC = "company-events";
 
     @Autowired
-    private KafkaTemplate<String, CompanyEvent> kafkaTemplate;
+    private KafkaTemplate<String, CompanyEvent> companyKafkaTemplate;
 
     public void sendCompanyEvent(CompanyEvent event) {
-        kafkaTemplate.send(TOPIC, event);
+        companyKafkaTemplate.send(TOPIC, event);
         System.out.println("Sent event: " + event);
     }
 }

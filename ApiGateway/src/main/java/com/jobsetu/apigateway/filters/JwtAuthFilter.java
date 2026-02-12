@@ -1,5 +1,4 @@
 package com.jobsetu.apigateway.filters;
-
 import com.jobsetu.apigateway.security.JwtAuthenticationToken;
 import com.jobsetu.apigateway.security.JwtReactiveAuthenticationManager;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +11,6 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
-
 import java.util.Map;
 
 @Slf4j
@@ -27,18 +25,16 @@ public class JwtAuthFilter implements WebFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-
         String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        log.info("authHeader: {}", authHeader);
+        String token = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7)
+                : exchange.getRequest().getQueryParams().getFirst("token");
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (token == null) {
             return chain.filter(exchange);
         }
 
-        String jwtToken = authHeader.substring(7);
-        log.info("jwtToken: {}", jwtToken);
-
-        JwtAuthenticationToken authToken = new JwtAuthenticationToken(jwtToken);
+        JwtAuthenticationToken authToken = new JwtAuthenticationToken(token);
 
         return authenticationManager.authenticate(authToken)
                 .flatMap(auth -> {
@@ -70,6 +66,5 @@ public class JwtAuthFilter implements WebFilter {
                     exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                     return exchange.getResponse().setComplete();
                 }));
-
     }
 }

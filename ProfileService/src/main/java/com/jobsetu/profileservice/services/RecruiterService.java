@@ -1,15 +1,20 @@
 package com.jobsetu.profileservice.services;
 
+import com.jobsetu.profileservice.DTO.RecruiterDTO;
+import com.jobsetu.profileservice.DTO.UpdateCompanyDTO;
 import com.jobsetu.profileservice.DTO.WorkDetailDTO;
 import com.jobsetu.profileservice.entities.CompanyEntity;
 import com.jobsetu.profileservice.entities.JobSeekerEntity;
 import com.jobsetu.profileservice.entities.RecruiterEntity;
 import com.jobsetu.profileservice.repositories.CompanyRepository;
 import com.jobsetu.profileservice.repositories.RecruiterRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -19,6 +24,15 @@ public class RecruiterService {
 
     private final RecruiterRepository recruiterRepository;
     private final CompanyRepository companyRepository;
+
+    public void updateRecruiter(WorkDetailDTO workDetailDTO , Long userId) {
+        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(userId).orElseThrow(() -> {throw new RuntimeException("Recruiter Not Found");});
+        recruiterEntity.setWorkPhone(workDetailDTO.getWorkPhone());
+        recruiterEntity.setDesignation(workDetailDTO.getDesignation());
+        recruiterEntity.setPositionInCompany(workDetailDTO.getPositionInCompany());
+        recruiterEntity.setWorkEmail(workDetailDTO.getWorkEmail());
+        recruiterRepository.save(recruiterEntity);
+    }
 
     public RecruiterEntity createRecruiterProfile(Long userId) {
 
@@ -70,5 +84,52 @@ public class RecruiterService {
         recruiterEntity.setProfileCompleted(true);
         RecruiterEntity saved = recruiterRepository.save(recruiterEntity);
         return saved;
+    }
+
+    public Map<String , Long> getRecruiterId(String userId) {
+        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(Long.valueOf(userId)).orElseThrow(() -> {throw new RuntimeException("Recruiter profile does not exist");});
+        Map<String , Long> mp = new HashMap<>();
+        mp.put("RecruiterId" , recruiterEntity.getId());
+        mp.put("CompanyId" , recruiterEntity.getCompany().getId());
+        return mp;
+    }
+
+    public RecruiterDTO getDetails(String userId) {
+        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(Long.valueOf(userId)).orElseThrow(() -> {throw new RuntimeException("Recruiter profile does not exist");});
+        RecruiterDTO recruiterDTO = new RecruiterDTO();
+        recruiterDTO.setId(recruiterEntity.getId());
+        recruiterDTO.setDesignation(recruiterEntity.getDesignation());
+        recruiterDTO.setWorkEmail(recruiterEntity.getWorkEmail());
+        recruiterDTO.setWorkPhone(recruiterEntity.getWorkPhone());
+        recruiterDTO.setPositionInCompany(recruiterEntity.getPositionInCompany());
+
+        CompanyEntity company = recruiterEntity.getCompany();
+        recruiterDTO.setCompanyCity(company.getCity());
+        recruiterDTO.setCompanyCountry(company.getCountry());
+        recruiterDTO.setCompanyFoundedYear(company.getFoundedYear());
+        recruiterDTO.setCompanyState(company.getState());
+        recruiterDTO.setCompanyDescription(company.getDescription());
+        recruiterDTO.setCompanyBannerUrl(company.getBannerUrl());
+        recruiterDTO.setCompanyIndustry(company.getIndustry());
+        recruiterDTO.setCompanyName(company.getName());
+        recruiterDTO.setCompanyLogoUrl(company.getLogoUrl());
+        recruiterDTO.setCompanySize(company.getCompanySize());
+        recruiterDTO.setCompanyWebsite(company.getWebsite());
+        return recruiterDTO;
+    }
+
+    public void updateCompany( UpdateCompanyDTO companyDTO, Long userId) {
+        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(userId).orElseThrow(()->{throw new RuntimeException("User Not Found");});
+        CompanyEntity companyEntity = recruiterEntity.getCompany();
+        companyEntity.setCompanySize(companyDTO.getCompanySize());
+        companyEntity.setCountry(companyDTO.getCountry());
+        companyEntity.setCity(companyDTO.getCity());
+        companyEntity.setState(companyDTO.getState());
+        companyEntity.setDescription(companyDTO.getDescription());
+        companyEntity.setName(companyDTO.getName());
+        companyEntity.setIndustry(companyDTO.getIndustry());
+        companyEntity.setFoundedYear(companyDTO.getFoundedYear());
+        recruiterEntity.setCompany(companyEntity);
+        recruiterRepository.save(recruiterEntity);
     }
 }

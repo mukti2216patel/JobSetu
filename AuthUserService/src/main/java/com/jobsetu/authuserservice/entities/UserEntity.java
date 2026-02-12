@@ -55,6 +55,8 @@ public class UserEntity {
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
+    private OffsetDateTime lastActiveAt;
+
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
 }

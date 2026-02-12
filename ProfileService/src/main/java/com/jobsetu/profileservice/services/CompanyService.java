@@ -1,17 +1,31 @@
 package com.jobsetu.profileservice.services;
 
+import com.jobsetu.auditcommon.AuditActionType;
+import com.jobsetu.auditcommon.AuditEntityType;
+import com.jobsetu.auditcommon.AuditServiceName;
+import com.jobsetu.auditcommon.AuditServiceProducer;
+import com.jobsetu.auditcommon.avro.AuditLogEvent;
 import com.jobsetu.events.CompanyEvent;
 import com.jobsetu.profileservice.DTO.CompanyDTO;
+import com.jobsetu.profileservice.DTO.StatsResponseDTO;
+import com.jobsetu.profileservice.DTO.UpdateCompanyDTO;
 import com.jobsetu.profileservice.entities.CompanyEntity;
 import com.jobsetu.profileservice.entities.CompanyStatus;
 import com.jobsetu.profileservice.kafka.CompanyEventProducer;
 import com.jobsetu.profileservice.repositories.CompanyRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +35,8 @@ public class CompanyService {
     private final CompanyRepository companyRepository;
     private final FileUploadService fileUploadService;
     private final CompanyEventProducer producer;
+    private final AuditServiceProducer auditServiceProducer;
+    private final ModelMapper modelMapper;
 
     public List<CompanyEntity> getAllCompany()
     {
@@ -97,7 +113,53 @@ public class CompanyService {
 
         producer.sendCompanyEvent(event);
 
+        auditServiceProducer.send(AuditLogEvent.newBuilder()
+                        .setEventId(UUID.randomUUID().toString())
+                        .setEntityType(AuditEntityType.COMPANY.name())
+                        .setEntityId(finalEntity.getId().toString())
+                        .setAction(AuditActionType.COMPANY_CREATED.name())
+                        .setTimestamp(System.currentTimeMillis())
+                        .setServiceName(AuditServiceName.PROFILESERVICE.name())
+                        .setPerformedBy(finalEntity.getId().toString())
+                .build());
         return finalEntity;
+    }
+
+    public @Nullable CompanyDTO getCompany(String companyId) {
+        CompanyEntity companyEntity = companyRepository.getById(Long.parseLong(companyId));
+        if (companyEntity == null) {
+            return null;
+        }
+        else
+        {
+            return modelMapper.map(companyEntity, CompanyDTO.class);
+        }
+    }
+    public StatsResponseDTO getPendingCompanyStats() {
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        // Start of current month with same offset as now
+        OffsetDateTime currentStart = now.withDayOfMonth(1)
+                .toLocalDate()
+                .atStartOfDay()
+                .atOffset(now.getOffset());
+
+        OffsetDateTime lastStart = currentStart.minusMonths(1);
+        OffsetDateTime lastEnd = currentStart.minusSeconds(1);
+
+        long current = companyRepository.countByStatusBetweenDates(
+                CompanyStatus.PENDING, currentStart, now);
+
+        long last = companyRepository.countByStatusBetweenDates(
+                CompanyStatus.PENDING, lastStart, lastEnd);
+
+        double percent = 0;
+        if (last > 0) {
+            percent = ((double) (current - last) / last) * 100;
+        }
+
+        return new StatsResponseDTO(current, percent);
     }
 
 }

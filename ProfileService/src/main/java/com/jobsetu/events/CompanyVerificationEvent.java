@@ -5,11 +5,12 @@
  */
 package com.jobsetu.events;
 
-import org.apache.avro.message.BinaryMessageDecoder;
-import org.apache.avro.message.BinaryMessageEncoder;
-import org.apache.avro.message.SchemaStore;
+import org.apache.avro.generic.GenericArray;
 import org.apache.avro.specific.SpecificData;
 import org.apache.avro.util.Utf8;
+import org.apache.avro.message.BinaryMessageEncoder;
+import org.apache.avro.message.BinaryMessageDecoder;
+import org.apache.avro.message.SchemaStore;
 
 @org.apache.avro.specific.AvroGenerated
 public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificRecordBase implements org.apache.avro.specific.SpecificRecord {
@@ -73,7 +74,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
   }
 
   private long companyId;
-  private CharSequence status;
+  private java.lang.CharSequence status;
 
   /**
    * Default constructor.  Note that this does not initialize fields
@@ -87,20 +88,20 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * @param companyId The new value for companyId
    * @param status The new value for status
    */
-  public CompanyVerificationEvent(Long companyId, CharSequence status) {
+  public CompanyVerificationEvent(java.lang.Long companyId, java.lang.CharSequence status) {
     this.companyId = companyId;
     this.status = status;
   }
 
   @Override
-  public SpecificData getSpecificData() { return MODEL$; }
+  public org.apache.avro.specific.SpecificData getSpecificData() { return MODEL$; }
 
   @Override
   public org.apache.avro.Schema getSchema() { return SCHEMA$; }
 
   // Used by DatumWriter.  Applications should not call.
   @Override
-  public Object get(int field$) {
+  public java.lang.Object get(int field$) {
     switch (field$) {
     case 0: return companyId;
     case 1: return status;
@@ -111,10 +112,10 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
   // Used by DatumReader.  Applications should not call.
   @Override
   @SuppressWarnings(value="unchecked")
-  public void put(int field$, Object value$) {
+  public void put(int field$, java.lang.Object value$) {
     switch (field$) {
-    case 0: companyId = (Long)value$; break;
-    case 1: status = (CharSequence)value$; break;
+    case 0: companyId = (java.lang.Long)value$; break;
+    case 1: status = (java.lang.CharSequence)value$; break;
     default: throw new IndexOutOfBoundsException("Invalid index: " + field$);
     }
   }
@@ -140,7 +141,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * Gets the value of the 'status' field.
    * @return The value of the 'status' field.
    */
-  public CharSequence getStatus() {
+  public java.lang.CharSequence getStatus() {
     return status;
   }
 
@@ -149,7 +150,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * Sets the value of the 'status' field.
    * @param value the value to set.
    */
-  public void setStatus(CharSequence value) {
+  public void setStatus(java.lang.CharSequence value) {
     this.status = value;
   }
 
@@ -157,8 +158,8 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * Creates a new CompanyVerificationEvent RecordBuilder.
    * @return A new CompanyVerificationEvent RecordBuilder
    */
-  public static Builder newBuilder() {
-    return new Builder();
+  public static com.jobsetu.events.CompanyVerificationEvent.Builder newBuilder() {
+    return new com.jobsetu.events.CompanyVerificationEvent.Builder();
   }
 
   /**
@@ -166,11 +167,11 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * @param other The existing builder to copy.
    * @return A new CompanyVerificationEvent RecordBuilder
    */
-  public static Builder newBuilder(Builder other) {
+  public static com.jobsetu.events.CompanyVerificationEvent.Builder newBuilder(com.jobsetu.events.CompanyVerificationEvent.Builder other) {
     if (other == null) {
-      return new Builder();
+      return new com.jobsetu.events.CompanyVerificationEvent.Builder();
     } else {
-      return new Builder(other);
+      return new com.jobsetu.events.CompanyVerificationEvent.Builder(other);
     }
   }
 
@@ -179,11 +180,11 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
    * @param other The existing instance to copy.
    * @return A new CompanyVerificationEvent RecordBuilder
    */
-  public static Builder newBuilder(CompanyVerificationEvent other) {
+  public static com.jobsetu.events.CompanyVerificationEvent.Builder newBuilder(com.jobsetu.events.CompanyVerificationEvent other) {
     if (other == null) {
-      return new Builder();
+      return new com.jobsetu.events.CompanyVerificationEvent.Builder();
     } else {
-      return new Builder(other);
+      return new com.jobsetu.events.CompanyVerificationEvent.Builder(other);
     }
   }
 
@@ -195,7 +196,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
     implements org.apache.avro.data.RecordBuilder<CompanyVerificationEvent> {
 
     private long companyId;
-    private CharSequence status;
+    private java.lang.CharSequence status;
 
     /** Creates a new Builder */
     private Builder() {
@@ -206,7 +207,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
      * Creates a Builder by copying an existing Builder.
      * @param other The existing Builder to copy.
      */
-    private Builder(Builder other) {
+    private Builder(com.jobsetu.events.CompanyVerificationEvent.Builder other) {
       super(other);
       if (isValidValue(fields()[0], other.companyId)) {
         this.companyId = data().deepCopy(fields()[0].schema(), other.companyId);
@@ -222,7 +223,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
      * Creates a Builder by copying an existing CompanyVerificationEvent instance
      * @param other The existing instance to copy.
      */
-    private Builder(CompanyVerificationEvent other) {
+    private Builder(com.jobsetu.events.CompanyVerificationEvent other) {
       super(SCHEMA$, MODEL$);
       if (isValidValue(fields()[0], other.companyId)) {
         this.companyId = data().deepCopy(fields()[0].schema(), other.companyId);
@@ -248,7 +249,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
       * @param value The value of 'companyId'.
       * @return This builder.
       */
-    public Builder setCompanyId(long value) {
+    public com.jobsetu.events.CompanyVerificationEvent.Builder setCompanyId(long value) {
       validate(fields()[0], value);
       this.companyId = value;
       fieldSetFlags()[0] = true;
@@ -268,7 +269,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
       * Clears the value of the 'companyId' field.
       * @return This builder.
       */
-    public Builder clearCompanyId() {
+    public com.jobsetu.events.CompanyVerificationEvent.Builder clearCompanyId() {
       fieldSetFlags()[0] = false;
       return this;
     }
@@ -277,7 +278,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
       * Gets the value of the 'status' field.
       * @return The value.
       */
-    public CharSequence getStatus() {
+    public java.lang.CharSequence getStatus() {
       return status;
     }
 
@@ -287,7 +288,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
       * @param value The value of 'status'.
       * @return This builder.
       */
-    public Builder setStatus(CharSequence value) {
+    public com.jobsetu.events.CompanyVerificationEvent.Builder setStatus(java.lang.CharSequence value) {
       validate(fields()[1], value);
       this.status = value;
       fieldSetFlags()[1] = true;
@@ -307,7 +308,7 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
       * Clears the value of the 'status' field.
       * @return This builder.
       */
-    public Builder clearStatus() {
+    public com.jobsetu.events.CompanyVerificationEvent.Builder clearStatus() {
       status = null;
       fieldSetFlags()[1] = false;
       return this;
@@ -318,12 +319,12 @@ public class CompanyVerificationEvent extends org.apache.avro.specific.SpecificR
     public CompanyVerificationEvent build() {
       try {
         CompanyVerificationEvent record = new CompanyVerificationEvent();
-        record.companyId = fieldSetFlags()[0] ? this.companyId : (Long) defaultValue(fields()[0]);
-        record.status = fieldSetFlags()[1] ? this.status : (CharSequence) defaultValue(fields()[1]);
+        record.companyId = fieldSetFlags()[0] ? this.companyId : (java.lang.Long) defaultValue(fields()[0]);
+        record.status = fieldSetFlags()[1] ? this.status : (java.lang.CharSequence) defaultValue(fields()[1]);
         return record;
       } catch (org.apache.avro.AvroMissingFieldException e) {
         throw e;
-      } catch (Exception e) {
+      } catch (java.lang.Exception e) {
         throw new org.apache.avro.AvroRuntimeException(e);
       }
     }

@@ -2,25 +2,33 @@ package com.jobsetu.profileservice.DTO;
 
 import com.jobsetu.profileservice.entities.ExperienceLevel;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.List;
 
 @Data
+@ToString
 public class JobSeekerDTO {
+    private Long id;
 
-    private String firstName;
-    private String lastName;
-
-    private String phoneNumber;
-    private String countryCode;
-    private String currentRole;
+    private String headline;
+    private String resumeUrl;
+    private String coverLetterUrl;
 
     private Double totalExperience;
-    private ExperienceLevel experienceLevel;
-    private String currentLocation;
+    private String experienceLevel;
+    private String profileSummary;
 
-    private Integer expectedSalaryMin;
-    private Integer expectedSalaryMax;
-
+    private List<String> preferredJobLocations;
     private List<String> skills;
+
+    private String currentLocation;
+    private String currentRole;
+
+    private Double expectedSalaryMin;
+    private Double expectedSalaryMax;
+
+    private List<EducationDTO> educationList;
+    private List<ExperienceDTO> experienceList;
+
 }

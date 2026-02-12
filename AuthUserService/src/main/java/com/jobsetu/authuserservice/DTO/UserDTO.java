@@ -8,6 +8,8 @@ import lombok.Data;
 @Data
 public class UserDTO {
 
+    String id;
+
     @NotBlank(message = "Email is required")
     @Email(message = "Email should be valid")
     @Size(max = 150, message = "Email cannot exceed 150 characters")

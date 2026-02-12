@@ -5,6 +5,7 @@ import io.confluent.kafka.serializers.AbstractKafkaSchemaSerDeConfig;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
@@ -15,13 +16,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
-public class KafkaProducerConfig {
+public class CompanyKafkaProducerConfig {
 
     private final String bootstrapServers = "localhost:9092";
     private final String schemaRegistryUrl = "http://localhost:8081";
 
+    /**
+     * ProducerFactory for CompanyVerificationEvent
+     */
     @Bean
-    public ProducerFactory<String, CompanyVerificationEvent> producerFactory() {
+    public ProducerFactory<String, CompanyVerificationEvent> companyVerificationProducerFactory() {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
@@ -31,8 +35,8 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public KafkaTemplate<String, CompanyVerificationEvent> kafkaTemplate() {
-        return new KafkaTemplate<>(producerFactory());
+    @Qualifier("companyVerificationKafkaTemplate")
+    public KafkaTemplate<String, CompanyVerificationEvent> companyVerificationKafkaTemplate() {
+        return new KafkaTemplate<>(companyVerificationProducerFactory());
     }
-
 }

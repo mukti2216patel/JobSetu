@@ -1,5 +1,6 @@
 package com.jobsetu.profileservice.controllers;
 
+import com.jobsetu.profileservice.DTO.RecruiterDTO;
 import com.jobsetu.profileservice.DTO.WorkDetailDTO;
 import com.jobsetu.profileservice.entities.RecruiterEntity;
 import com.jobsetu.profileservice.services.JobSeekerService;
@@ -8,9 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.jdbc.Work;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/profile/recruiter")
@@ -27,9 +31,15 @@ public class RecruiterController {
         return ResponseEntity.status(HttpStatus.OK).body(isProfileCompleted);
     }
 
-    @GetMapping("/details")
-    public ResponseEntity<String> getDetails() {
-        return ResponseEntity.ok("JobSeeker Profile Service is up and running!");
+    @GetMapping("/details/{userId}")
+    public ResponseEntity<RecruiterDTO> getDetails(@PathVariable String userId) {
+            return ResponseEntity.ok(recruiterService.getDetails(userId));
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<String> updateRecruiter(@Valid @RequestBody WorkDetailDTO workDetailDTO,@RequestHeader("X-USER-ID") String userId) {
+        recruiterService.updateRecruiter(workDetailDTO , Long.valueOf(userId));
+        return ResponseEntity.ok("Profile updated sucessfully");
     }
 
     @PostMapping("/{userId}")
@@ -61,4 +71,11 @@ public class RecruiterController {
         RecruiterEntity saved = recruiterService.completeWorkDetail(workDetailDTO , Long.valueOf(userId));
         return ResponseEntity.ok(saved);
     }
+
+    @GetMapping("/jobs/{userId}")
+    public Map<String , Long> getRecruiterByUserId(@PathVariable String userId)
+    {
+        return recruiterService.getRecruiterId(userId);
+    }
+
 }

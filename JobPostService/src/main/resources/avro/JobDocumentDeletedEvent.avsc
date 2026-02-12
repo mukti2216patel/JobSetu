@@ -1,0 +1,9 @@
+{
+  "namespace": "com.jobsetu.events",
+  "type": "record",
+  "name": "JobDocumentDeletedEvent",
+  "fields": [
+    {"name": "id", "type": "string"},
+    {"name": "expiredAt", "type": "long"}
+  ]
+}

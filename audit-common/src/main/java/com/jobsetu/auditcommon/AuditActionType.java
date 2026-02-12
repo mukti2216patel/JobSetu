@@ -1,0 +1,16 @@
+package com.jobsetu.auditcommon;
+
+public enum AuditActionType {
+    JOB_CREATED,
+    JOB_DELETED,
+    USER_CREATED,
+    USER_DELETED,
+    COMPANY_APPROVED,
+    COMPANY_REJECTED,
+    COMPANY_CREATED,
+    USER_LOGIN,
+    USER_LOGOUT,
+    JOB_ACTIVATED,
+    JOB_EXPIRED,
+    APPLICATION_CREATED
+}

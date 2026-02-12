@@ -1,5 +1,10 @@
 package com.jobsetu.authuserservice.services;
 
+import com.jobsetu.auditcommon.AuditActionType;
+import com.jobsetu.auditcommon.AuditEntityType;
+import com.jobsetu.auditcommon.AuditServiceName;
+import com.jobsetu.auditcommon.avro.AuditLogEvent;
+import com.jobsetu.auditcommon.AuditServiceProducer;
 import com.jobsetu.authuserservice.DTO.*;
 import com.jobsetu.authuserservice.clients.UserClient;
 import com.jobsetu.authuserservice.entities.UserEntity;
@@ -10,20 +15,22 @@ import com.jobsetu.authuserservice.exception.UserNotFoundException;
 import com.jobsetu.authuserservice.repository.AuthRepository;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
+
 
 @Service
 @Slf4j
@@ -35,6 +42,8 @@ public class AuthService {
     private final JwtService jwtService;
     @Autowired
     private final RedisTemplate<String, String> redisTemplate;
+
+    private final AuditServiceProducer auditServiceProducer;
 
     private UserClient userClient;
 
@@ -106,25 +115,41 @@ public class AuthService {
         user.setState(dto.getState());
         user.setCity(dto.getCity());
         user.setRole(dto.getRole());
+        user.setLastActiveAt(OffsetDateTime.now());
 
         UserEntity savedUser = authRepository.save(user);
 
         try {
-            if (dto.getRole() == UserRole.JOBSEEKER) {
-                userClient.createJobSeeker(savedUser.getId());
-            } else {
-                userClient.createRecruiter(savedUser.getId());
-            }
-            log.info("Role-specific profile created for user: {}", savedUser.getEmail());
+            userClient.createJobSeeker(savedUser.getId());
         } catch (Exception e) {
-            log.error("Error creating role-specific profile: {}", e.getMessage());
-            throw new RuntimeException("Failed to create role-specific profile");
+            log.warn("JobSeeker profile already exists or failed");
+            throw new RuntimeException("Jobseeker not created");
         }
+
+        try {
+            userClient.createRecruiter(savedUser.getId());
+        } catch (Exception e) {
+            log.warn("Recruiter profile already exists or failed");
+            throw new RuntimeException("Recruiter not created");
+        }
+
 
         redisTemplate.delete("signup:verified:" + email);
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", user.getId());
         log.info("Login successful for user: {}", user.getEmail());
+        AuditLogEvent auditEvent = AuditLogEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setAction(AuditActionType.USER_CREATED.name())
+                .setEntityId(user.getId().toString())
+                .setEntityType(AuditEntityType.USER.name())
+                .setTimestamp(System.currentTimeMillis())
+                .setServiceName(AuditServiceName.AUTHUSERSERVICE.name())
+                .setPerformedBy("USER")
+                .build();
+
+        auditServiceProducer.send(auditEvent);
+
         return jwtService.generateToken(email, claims);
     }
 
@@ -165,11 +190,23 @@ public class AuthService {
 
         UserEntity user = authRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
+        user.setLastActiveAt(OffsetDateTime.now());
+        authRepository.save(user);
         // Generate JWT
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", user.getId());
         log.info("Login successful for user: {}", user.getEmail());
+        AuditLogEvent auditEvent = AuditLogEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setAction(AuditActionType.USER_LOGIN.name())
+                .setEntityId(user.getId().toString())
+                .setEntityType(AuditEntityType.USER.name())
+                .setTimestamp(System.currentTimeMillis())
+                .setServiceName(AuditServiceName.AUTHUSERSERVICE.name())
+                .setPerformedBy("USER")
+                .build();
+
+        auditServiceProducer.send(auditEvent);
         return jwtService.generateToken(email, claims);
     }
 
@@ -188,12 +225,12 @@ public class AuthService {
     private String buildEmailBody(String otp, AuthAction action) {
         return """
                 Hello,
-
+                
                 Your OTP for %s is: %s
-
+                
                 This OTP is valid for 5 minutes.
                 Do not share it with anyone.
-
+                
                 — JobSetu Team
                 """.formatted(action.name(), otp);
     }
@@ -204,6 +241,72 @@ public class AuthService {
         return otp;
     }
 
+    public UserDTO findUser(Long userId) {
+        Optional<UserEntity> userEntityOptional = authRepository.findById(userId);
+        if (!userEntityOptional.isPresent()) {
+            throw new UserNotFoundException("User not found");
+        }
+        UserEntity userEntity = userEntityOptional.get();
+        UserDTO userDTO = new UserDTO();
+        userDTO.setEmail(userEntity.getEmail());
+        userDTO.setFirstName(userEntity.getFirstName());
+        userDTO.setLastName(userEntity.getLastName());
+        userDTO.setRole(userEntity.getRole());
+        userDTO.setPhoneCode(userEntity.getPhoneCode());
+        userDTO.setPhoneNumber(String.valueOf(userEntity.getPhoneNumber()));
+        userDTO.setState(userEntity.getState());
+        userDTO.setCity(userEntity.getCity());
+        userDTO.setCountry(userEntity.getCountry());
+        userDTO.setId(userEntity.getId().toString());
+        return userDTO;
+    }
 
-    public enum AuthAction { LOGIN, SIGNUP }
+    public void updateUserDetails(UserDTO userDTO, Long userId) {
+        UserEntity userEntity = authRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
+        userEntity.setFirstName(userDTO.getFirstName());
+        userEntity.setLastName(userDTO.getLastName());
+        userEntity.setCity(userDTO.getCity());
+        userEntity.setCountry(userDTO.getCountry());
+        userEntity.setState(userDTO.getState());
+        userEntity.setPhoneCode(userDTO.getPhoneCode());
+        userEntity.setPhoneNumber(userDTO.getPhoneNumber());
+        authRepository.save(userEntity);
+    }
+
+    public String changeRole(Long userId) {
+        UserEntity user = authRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
+        String oldRole = user.getRole().name();
+
+        if (user.getRole() == UserRole.JOBSEEKER) {
+            user.setRole(UserRole.RECRUITER);
+        } else {
+            user.setRole(UserRole.JOBSEEKER);
+        }
+
+        UserEntity saved = authRepository.save(user);
+
+        return "User changed role : {}" + saved.getRole();
+    }
+
+    public StatsResponseDTO getUserStats() {
+
+        OffsetDateTime now = OffsetDateTime.now(); // Use OffsetDateTime
+
+        OffsetDateTime currentStart = now.withDayOfMonth(1).toLocalDate().atStartOfDay().atOffset(now.getOffset());
+        OffsetDateTime lastStart = currentStart.minusMonths(1);
+        OffsetDateTime lastEnd = currentStart.minusSeconds(1);
+
+        long currentMonth = authRepository.countUsersBetween(currentStart, now);
+        long lastMonth = authRepository.countUsersBetween(lastStart, lastEnd);
+
+        double percent = 0;
+        if (lastMonth > 0) {
+            percent = ((double) (currentMonth - lastMonth) / lastMonth) * 100;
+        }
+
+        return new StatsResponseDTO(currentMonth, percent);
+    }
+
+
+    public enum AuthAction {LOGIN, SIGNUP}
 }

@@ -1,27 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CompilerConfiguration">
+    <excludeFromCompile>
+      <directory url="file://$PROJECT_DIR$/audit-common/src/main/resources/archetype-resources" includeSubdirectories="true" />
+    </excludeFromCompile>
     <annotationProcessing>
       <profile default="true" name="Default" enabled="true" />
       <profile name="Maven default annotation processors profile" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="JobApplicationService" />
+        <module name="JobPostService" />
         <module name="ConfigServer" />
         <module name="DiscoveryService" />
         <module name="Shared" />
+        <module name="AuditService" />
         <module name="AuthUserService" />
         <module name="ApiGateway" />
+        <module name="JobSearchService" />
       </profile>
-      <profile name="Annotation profile for AdminService" enabled="true">
+      <profile name="Annotation profile for ProfileService" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
-        <module name="AdminService" />
         <module name="ProfileService" />
+        <module name="audit-common" />
+        <module name="AdminService" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -35,12 +43,17 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="AdminService" options="-parameters" />
       <module name="ApiGateway" options="-parameters" />
+      <module name="AuditService" options="-parameters" />
       <module name="AuthService" options="-parameters" />
       <module name="AuthShared" options="-parameters" />
       <module name="AuthUserService" options="-parameters" />
       <module name="ConfigServer" options="-parameters" />
       <module name="DiscoveryService" options="-parameters" />
+      <module name="JobApplicationService" options="-parameters" />
+      <module name="JobPostService" options="-parameters" />
+      <module name="JobSearchService" options="-parameters" />
       <module name="ProfileService" options="-parameters" />
+      <module name="audit-common" options="-parameters" />
       <module name="authshared" options="-parameters" />
       <module name="eureka-discovery" options="-parameters" />
     </option>

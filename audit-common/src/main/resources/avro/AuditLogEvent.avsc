@@ -1,0 +1,19 @@
+{
+  "namespace": "com.jobsetu.auditcommon.avro",
+  "type": "record",
+  "name": "AuditLogEvent",
+  "fields": [
+    {"name": "eventId", "type": "string"},
+    {"name": "entityType", "type": "string"},
+    {"name": "entityId", "type": "string"},
+    {"name": "action", "type": "string"},
+    {"name": "performedBy", "type": "string"},
+    {"name": "timestamp", "type": "long"},
+    {"name": "serviceName", "type": "string", "default": ""},
+    {
+      "name": "details",
+      "type": ["null", {"type": "map", "values": "string"}],
+      "default": null
+    }
+  ]
+}

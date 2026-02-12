@@ -68,4 +68,29 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
+
+    @GetMapping("/users/me")
+    public ResponseEntity<UserDTO> fetchUserDetails(@RequestHeader("X-USER-ID") String userId)
+    {
+        return ResponseEntity.ok(authService.findUser(Long.valueOf(userId)));
+    }
+
+    @PutMapping("/users/me")
+    public ResponseEntity<?> updateUserDetails(@Valid @RequestBody UserDTO userDTO , @RequestHeader("X-USER-ID") String userId) {
+        authService.updateUserDetails(userDTO , Long.valueOf(userId));
+        return ResponseEntity.ok("Profile updated sucessfully");
+    }
+
+    @GetMapping("/switch-role")
+    public ResponseEntity<String> changeRole(@RequestHeader("X-USER-ID") String userId)
+    {
+        return ResponseEntity.ok(authService.changeRole(Long.valueOf(userId)));
+    }
+
+    @GetMapping("/users/total-count")
+    public ResponseEntity<StatsResponseDTO>  totalCountOfUsers()
+    {
+        return ResponseEntity.ok(authService.getUserStats());
+    }
+
 }

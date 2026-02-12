@@ -1,33 +1,36 @@
 package com.jobsetu.profileservice.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(
-        name = "job_seekers"
-)
+@Table(name = "job_seekers")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = {"educationList", "experienceList"})
 public class JobSeekerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /* Reference from AuthUserService */
     @Column(name = "user_id", nullable = false, unique = true, updatable = false)
     private Long userId;
 
     private String headline;
 
-    @Column(name = "resume_url")
+    @Column(name = "resume_url" , columnDefinition = "TEXT")
     private String resumeUrl;
+
+    @Column(name="coverletter_url" , columnDefinition = "TEXT")
+    private String coverLetterUrl;
 
     @ElementCollection
     @CollectionTable(
@@ -40,12 +43,7 @@ public class JobSeekerEntity {
     @Column(name = "total_experience")
     private Double totalExperience;
 
-    @Column(name = "experience_level")
-    private String experienceLevel;
-
-    private String education;
-
-    @Column(length = 1000)
+    @Column(columnDefinition = "TEXT")
     private String profileSummary;
 
     @ElementCollection
@@ -64,4 +62,24 @@ public class JobSeekerEntity {
     private Double expectedSalaryMin;
 
     private Double expectedSalaryMax;
+
+    @OneToMany(
+            mappedBy = "jobSeeker",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.EAGER
+    )
+    @JsonManagedReference
+    private List<JobSeekerEducationEntity> educationList = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "jobSeeker",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.EAGER
+    )
+    @JsonManagedReference
+    private List<JobSeekerExperienceEntity> experienceList = new ArrayList<>();
+
+
 }
