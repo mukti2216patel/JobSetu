@@ -16,14 +16,14 @@ import java.util.Map;
 @Configuration
 public class AiMatchingConsumerConfig {
 
-    // Added :broker:29092 as a safety net
+
     @Value("${spring.kafka.bootstrap-servers:broker:29092}")
     private String bootstrapServers;
 
     @Value("${spring.kafka.consumer.group-id:ai-matching-group}")
     private String groupId;
 
-    // Fixed path to match Spring's standard property name
+
     @Value("${spring.kafka.properties.schema.registry.url:http://schema-registry:8081}")
     private String schemaRegistryUrl;
 
