@@ -26,11 +26,10 @@ public class RecruiterSemanticMatchService {
     @Transactional
     public void analyzeAndStoreMatches(Long jobId) {
 
-        log.info("🚀 [START] analyzeAndStoreMatches called for jobId={}", jobId);
+        log.info(" [START] analyzeAndStoreMatches called for jobId={}", jobId);
 
         String jobIdString = String.valueOf(jobId);
 
-        // 🔹 1. Fetch job vector
         SearchRequest jobReq = SearchRequest.builder()
                 .query("job")
                 .topK(1)
@@ -39,10 +38,10 @@ public class RecruiterSemanticMatchService {
 
         List<Document> jobDocs = vectorStore.similaritySearch(jobReq);
 
-        log.info("📌 Job vectors found: {}", jobDocs.size());
+        log.info("Job vectors found: {}", jobDocs.size());
 
         if (jobDocs.isEmpty()) {
-            log.warn("❌ No job vector found for jobId={}", jobId);
+            log.warn(" No job vector found for jobId={}", jobId);
             return;
         }
 
@@ -55,7 +54,7 @@ public class RecruiterSemanticMatchService {
 
         List<Document> results = vectorStore.similaritySearch(rankingReq);
 
-        log.info("📌 Application vectors retrieved: {}", results.size());
+        log.info(" Application vectors retrieved: {}", results.size());
 
         // 🔹 3. Group by applicationId
         Map<Long, List<Document>> grouped = results.stream()
@@ -64,24 +63,24 @@ public class RecruiterSemanticMatchService {
                         d -> Long.valueOf(d.getMetadata().get("applicationId").toString())
                 ));
 
-        log.info("📊 Grouped applications count: {}", grouped.size());
+        log.info(" Grouped applications count: {}", grouped.size());
 
         for (Map.Entry<Long, List<Document>> entry : grouped.entrySet()) {
 
             Long applicationId = entry.getKey();
 
-            log.info("➡️ Processing applicationId={}", applicationId);
+            log.info(" Processing applicationId={}", applicationId);
 
             Document bestDoc = entry.getValue().stream()
                     .max(Comparator.comparingDouble(Document::getScore))
                     .orElse(null);
 
             if (bestDoc == null) {
-                log.warn("⚠️ No best document found for applicationId={}", applicationId);
+                log.warn(" No best document found for applicationId={}", applicationId);
                 continue;
             }
 
-            log.info("⭐ Best score for applicationId={} is {}", applicationId, bestDoc.getScore());
+            log.info("Best score for applicationId={} is {}", applicationId, bestDoc.getScore());
 
             Map<String, Object> tags =
                     aiTagService.extractTags(jobDocs.get(0).getText(), bestDoc.getText());
@@ -91,7 +90,7 @@ public class RecruiterSemanticMatchService {
 
             if (existing.isPresent()) {
 
-                log.info("♻️ Updating existing match for applicationId={} jobId={}", applicationId, jobId);
+                log.info(" Updating existing match for applicationId={} jobId={}", applicationId, jobId);
 
                 AIMatchResult old = existing.get();
 
@@ -103,7 +102,7 @@ public class RecruiterSemanticMatchService {
 
             } else {
 
-                log.info("🆕 Creating new match for applicationId={} jobId={}", applicationId, jobId);
+                log.info("Creating new match for applicationId={} jobId={}", applicationId, jobId);
 
                 AIMatchResult result = AIMatchResult.builder()
                         .jobId(jobId)
@@ -118,12 +117,12 @@ public class RecruiterSemanticMatchService {
             }
         }
 
-        log.info("✅ [END] analyzeAndStoreMatches completed for jobId={}", jobId);
+        log.info(" [END] analyzeAndStoreMatches completed for jobId={}", jobId);
     }
 
     public List<MatchResponse> getMatches(Long jobId) {
 
-        log.info("📥 getMatches called for jobId={}", jobId);
+        log.info("getMatches called for jobId={}", jobId);
 
         analyzeAndStoreMatches(jobId);
 
@@ -138,7 +137,7 @@ public class RecruiterSemanticMatchService {
                 ))
                 .toList();
 
-        log.info("📤 getMatches returning {} results for jobId={}", response.size(), jobId);
+        log.info(" getMatches returning {} results for jobId={}", response.size(), jobId);
 
         return response;
     }
