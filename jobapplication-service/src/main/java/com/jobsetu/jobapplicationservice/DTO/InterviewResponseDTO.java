@@ -1,0 +1,33 @@
+package com.jobsetu.jobapplicationservice.DTO;
+
+import com.jobsetu.jobapplicationservice.entities.InterviewStatus;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class InterviewResponseDTO {
+
+    private Long id;
+
+    private Long applicationId;
+    private Long jobId;
+    private Long recruiterId;
+
+    private String candidateName; // snapshot from JobApplication
+    private String interviewer;   // optional
+
+    private LocalDateTime dateTime;
+    private String link;          // Zoom / Meet / Teams link
+
+    private InterviewStatus status;
+
+    private Double score;         // AI match score for UI
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+}

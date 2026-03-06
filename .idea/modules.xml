@@ -3,7 +3,6 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/JobSetu.iml" filepath="$PROJECT_DIR$/.idea/JobSetu.iml" />
-      <module fileurl="file://$PROJECT_DIR$/ProfileService/ProfileService.iml" filepath="$PROJECT_DIR$/ProfileService/ProfileService.iml" />
     </modules>
   </component>
 </project>

@@ -1,0 +1,20 @@
+{
+  "namespace": "com.jobsetu.events",
+  "type": "record",
+  "name": "JobVectorEvent",
+  "fields": [
+    { "name": "jobId", "type": "string" },
+    { "name": "title", "type": "string" },
+    { "name": "description", "type": ["null", "string"], "default": null },
+    { "name": "skills", "type": { "type": "array", "items": "string" }, "default": [] },
+    { "name": "minExperience", "type": "int" },
+    { "name": "status", "type": "string" },
+    { "name": "eventType", "type": {
+      "type": "enum",
+      "name": "JobVectorEventType",
+      "symbols": ["CREATED", "UPDATED", "DELETED"]
+    }
+    },
+    { "name": "timestamp", "type": "long" }
+  ]
+}

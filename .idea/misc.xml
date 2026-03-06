@@ -22,6 +22,17 @@
         <option value="$PROJECT_DIR$/audit-common/pom.xml" />
         <option value="$PROJECT_DIR$/JobApplicationService/pom.xml" />
         <option value="$PROJECT_DIR$/JobSearchService/pom.xml" />
+        <option value="$PROJECT_DIR$/AIMatchingService/pom.xml" />
+        <option value="$PROJECT_DIR$/discovery-service/pom.xml" />
+        <option value="$PROJECT_DIR$/config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/authuser-service/pom.xml" />
+        <option value="$PROJECT_DIR$/profile-service/pom.xml" />
+        <option value="$PROJECT_DIR$/jobsearch-service/pom.xml" />
+        <option value="$PROJECT_DIR$/jobpost-service/pom.xml" />
+        <option value="$PROJECT_DIR$/jobapplication-service/pom.xml" />
+        <option value="$PROJECT_DIR$/audit-service/pom.xml" />
+        <option value="$PROJECT_DIR$/aimatching-service/pom.xml" />
+        <option value="$PROJECT_DIR$/admin-service/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

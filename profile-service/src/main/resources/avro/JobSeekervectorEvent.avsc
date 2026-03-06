@@ -1,0 +1,68 @@
+{
+  "namespace": "com.jobsetu.events",
+  "type": "record",
+  "name": "JobSeekerVectorEvent",
+  "fields": [
+    { "name": "userId", "type": "string" },
+
+    { "name": "fullName", "type": ["null", "string"], "default": null },
+
+    { "name": "profileSummary", "type": ["null", "string"], "default": null },
+
+    { "name": "currentRole", "type": ["null", "string"], "default": null },
+
+    { "name": "skills", "type": { "type": "array", "items": "string" }, "default": [] },
+
+    { "name": "totalExperienceYears", "type": ["null", "double"], "default": null },
+
+    {
+      "name": "experiences",
+      "type": {
+        "type": "array",
+        "items": {
+          "name": "Experience",
+          "type": "record",
+          "fields": [
+            { "name": "company", "type": ["null", "string"], "default": null },
+            { "name": "position", "type": ["null", "string"], "default": null },
+            { "name": "description", "type": ["null", "string"], "default": null }
+          ]
+        }
+      },
+      "default": []
+    },
+
+    {
+      "name": "education",
+      "type": {
+        "type": "array",
+        "items": {
+          "name": "Education",
+          "type": "record",
+          "fields": [
+            { "name": "degree", "type": ["null", "string"], "default": null },
+            { "name": "institution", "type": ["null", "string"], "default": null }
+          ]
+        }
+      },
+      "default": []
+    },
+
+    { "name": "languages", "type": { "type": "array", "items": "string" }, "default": [] },
+
+    { "name": "certifications", "type": { "type": "array", "items": "string" }, "default": [] },
+
+    { "name": "preferredWorkMode", "type": ["null", "string"], "default": null },
+
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "JobSeekerVectorEventType",
+        "symbols": ["CREATED", "UPDATED", "DELETED"]
+      }
+    },
+
+    { "name": "timestamp", "type": "long" }
+  ]
+}

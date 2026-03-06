@@ -1,0 +1,52 @@
+{
+  "type": "record",
+  "name": "JobApplicationCreatedEvent",
+  "namespace": "com.jobsetu.events",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "applicationId",
+      "type": "long"
+    },
+    {
+      "name": "jobId",
+      "type": "long"
+    },
+    {
+      "name": "userId",
+      "type": "long"
+    },
+    {
+      "name": "jobSeekerId",
+      "type": ["null", "long"],
+      "default": null
+    },
+    {
+      "name": "skills",
+      "type": {
+        "type": "array",
+        "items": "string"
+      }
+    },
+    {
+      "name": "totalExperience",
+      "type": ["null", "double"],
+      "default": null
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "profileSummary",
+      "type": "string"
+    },
+    {
+      "name": "appliedAt",
+      "type": "long"
+    }
+  ]
+}
