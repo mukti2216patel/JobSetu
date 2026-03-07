@@ -16,39 +16,39 @@ import java.util.Map;
 @Configuration
 public class AiMatchingConsumerConfig {
 
-    @Value("${spring.kafka.bootstrap-servers}")
+    // Added :broker:29092 as a safety net
+    @Value("${spring.kafka.bootstrap-servers:broker:29092}")
     private String bootstrapServers;
 
-    @Value("${spring.kafka.consumer.group-id}")
+    @Value("${spring.kafka.consumer.group-id:ai-matching-group}")
     private String groupId;
 
-    @Value("${spring.kafka.consumer.properties.schema.registry.url}")
+    // Fixed path to match Spring's standard property name
+    @Value("${spring.kafka.properties.schema.registry.url:http://schema-registry:8081}")
     private String schemaRegistryUrl;
 
     @Bean
-    public DefaultKafkaConsumerFactory<String, JobApplicationCreatedEvent> consumerFactory() {
-
+    public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory() {
         Map<String, Object> config = new HashMap<>();
 
         config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         config.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+
         config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaAvroDeserializer.class);
+
         config.put("schema.registry.url", schemaRegistryUrl);
-        config.put("specific.avro.reader", true);
+        config.put("specific.avro.reader", "true");
 
-        return new DefaultKafkaConsumerFactory<>(config);
-    }
+        config.put(ConsumerConfig.CLIENT_ID_CONFIG, "ai-matching-consumer");
 
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, JobApplicationCreatedEvent>
-    kafkaListenerContainerFactory() {
+        DefaultKafkaConsumerFactory<String, Object> consumerFactory =
+                new DefaultKafkaConsumerFactory<>(config);
 
-        ConcurrentKafkaListenerContainerFactory<String, JobApplicationCreatedEvent> factory =
+        ConcurrentKafkaListenerContainerFactory<String, Object> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-
-        factory.setConsumerFactory(consumerFactory());
+        factory.setConsumerFactory(consumerFactory);
 
         return factory;
     }

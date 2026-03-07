@@ -3,22 +3,18 @@ package com.jobsetu.jobpostservice.kafka;
 import com.jobsetu.events.JobVectorEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class JobVectorProducer {
 
-    private final KafkaTemplate<String, JobVectorEvent> kafkaTemplate;
-
-    public JobVectorProducer(
-            @Qualifier("jobVectorKafkaTemplate")
-            KafkaTemplate<String, JobVectorEvent> kafkaTemplate
-    ) {
-        this.kafkaTemplate = kafkaTemplate;
-    }
+    @Autowired
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     private static final String TOPIC = "job-vector-events";
 

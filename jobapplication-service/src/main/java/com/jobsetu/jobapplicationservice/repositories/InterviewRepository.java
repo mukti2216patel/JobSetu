@@ -37,4 +37,6 @@ public interface InterviewRepository extends JpaRepository<InterviewEntity, Long
             LocalDateTime start,
             LocalDateTime end
     );
+
+    List<InterviewEntity> findByApplication_UserId(Long applicationUserId);
 }

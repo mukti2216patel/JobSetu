@@ -13,15 +13,8 @@ import org.springframework.stereotype.Component;
 public class EmailUtil {
 
     @Autowired
-    private final JavaMailSender mailSender;
+    private final JavaMailSender javaMailSender;
 
-    /**
-     * Sends a simple email to the given recipient.
-     *
-     * @param to      Recipient email address
-     * @param subject Email subject
-     * @param body    Email body
-     */
     public void sendEmail(String to, String subject, String body) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
@@ -30,7 +23,7 @@ public class EmailUtil {
             message.setSubject(subject);
             message.setText(body);
 
-            mailSender.send(message);
+            javaMailSender.send(message);
 
             log.info("Email sent successfully to {} with subject '{}'", to, subject);
         } catch (Exception e) {

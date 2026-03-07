@@ -62,6 +62,8 @@ public class PostJobRequestDTO {
     @Min(value = 0, message = "Minimum experience cannot be negative")
     private Integer minExperience;
 
+    private Integer applicationCount;
+
     private String languages; // comma-separated
 
     @Min(value = 0)

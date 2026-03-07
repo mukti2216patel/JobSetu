@@ -30,8 +30,7 @@ public class AdminCompanyRequestService {
 
     private final AdminCompanyRequestRepository requestRepository;
     @Autowired
-    @Qualifier("companyVerificationKafkaTemplate")
-    private final KafkaTemplate<String, CompanyVerificationEvent> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
     private final EmailUtil emailUtil;
     private static final String VERIFICATION_TOPIC = "company-verification-events";
     private final AuditServiceProducer auditServiceProducer;
@@ -56,6 +55,7 @@ public class AdminCompanyRequestService {
                 .build();
 
         kafkaTemplate.send(VERIFICATION_TOPIC, event);
+
         auditServiceProducer.send(AuditLogEvent.newBuilder()
                         .setEventId(UUID.randomUUID().toString())
                         .setEntityId(request.getCompanyId().toString())

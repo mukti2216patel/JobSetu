@@ -40,6 +40,7 @@ public class JobPostService {
         CompanyDTO companyDTO = profileClient.getCompanyById(companyId.toString());
         dto.setStatus(JobStatus.DRAFT);
         dto.setCompanyName(companyDTO.getName());
+        dto.setApplicationCount(0);
         JobPostEntity jobPost = JobPostMapper.toEntity(dto, recruiterId, companyId);
         JobPostEntity saved = jobPostRepository.save(jobPost);
         auditProducer.send(AuditLogEvent.newBuilder()

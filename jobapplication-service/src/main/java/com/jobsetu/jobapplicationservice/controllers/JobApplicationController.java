@@ -33,6 +33,11 @@ public class JobApplicationController {
         return ResponseEntity.ok(jobApplicationService.getShortlistedApplications());
     }
 
+    @GetMapping("/shortlisted/count")
+    public ResponseEntity<Integer> getShortlistedApplicationsCount() {
+        return ResponseEntity.ok(jobApplicationService.getShortlistedApplicationsCount());
+    }
+
     @GetMapping("/{applicationId}")
     public ResponseEntity<JobApplicationResponseDTO> getJobApplicationById(@PathVariable Long applicationId)
     {

@@ -7,8 +7,10 @@ import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.kafka.annotation.EnableKafka;
-
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {
+        "com.jobsetu.authuserservice",
+        "com.jobsetu.auditcommon"
+})
 @EnableDiscoveryClient
 @EnableKafka
 @EnableFeignClients(basePackages = "com.jobsetu.authuserservice.clients")

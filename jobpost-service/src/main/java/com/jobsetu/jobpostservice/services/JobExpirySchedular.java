@@ -29,7 +29,7 @@ public class JobExpirySchedular {
     @Scheduled(cron = "0 0 * * * ?")
     public void expireJobs() {
 
-        List<UUID> expiredJobIds = jobPostRepository.expireJobsAndReturnIds();
+        List<Long> expiredJobIds = jobPostRepository.expireJobsAndReturnIds();
 
         if (expiredJobIds.isEmpty()) return;
 

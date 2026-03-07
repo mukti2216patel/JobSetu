@@ -4,6 +4,7 @@ import com.jobsetu.events.JobApplicationCreatedEvent;
 import com.jobsetu.events.JobApplicationStatusUpdatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -13,10 +14,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class JobApplicationProducer {
 
-    @Qualifier("jobProducerKafkaTemplate")
+    @Autowired
     private final KafkaTemplate<String, Object> kafkaTemplate;
-
-
 
     public void publishJobApplicationCreatedEvent(JobApplicationCreatedEvent event) {
 

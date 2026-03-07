@@ -110,9 +110,13 @@ public class CompanyService {
                 .setAddressProofUrl(finalEntity.getAddressProofUrl())
                 .setEmail(email)
                 .build();
-
-        producer.sendCompanyEvent(event);
-
+        try {
+            producer.sendCompanyEvent(event);
+        }
+        catch(Exception e)
+        {
+            log.info("Failed to send company event : {}", e);
+        }
         auditServiceProducer.send(AuditLogEvent.newBuilder()
                         .setEventId(UUID.randomUUID().toString())
                         .setEntityType(AuditEntityType.COMPANY.name())

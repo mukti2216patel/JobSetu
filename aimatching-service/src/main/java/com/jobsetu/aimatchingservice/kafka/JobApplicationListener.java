@@ -31,12 +31,12 @@ public class JobApplicationListener {
                 ("application-" + applicationId).getBytes()
         ).toString();
     }
+    @Transactional
     @KafkaListener(topics = "job-application-created", groupId = "ai-matching-service")
     public void handleApplicationCreated(JobApplicationCreatedEvent event) {
-        log.info("Processing Application ID: {}", event.getApplicationId());
+        log.info("Processing Application ID: {}, time:{}", event.getApplicationId(), System.currentTimeMillis());
 
         try {
-            // 1. Generate the same UUID every time for this ID
             String uuid = buildUUID(event.getApplicationId());
             String text = applicationTextBuilder.build(event);
 
@@ -51,8 +51,6 @@ public class JobApplicationListener {
                             "userId", String.valueOf(event.getUserId())
                     )
             );
-
-            // 3. Add to store. If uuid exists, it OVERWRITES. No more duplicates.
             vectorStore.add(List.of(document));
             log.info("Application vector upserted (overwritten if existed): {}", event.getApplicationId());
 

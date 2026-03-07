@@ -14,6 +14,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,7 +82,7 @@ public class InterviewService {
             throw new RuntimeException("Interview already exists");
 
         LocalDateTime now = LocalDateTime.now(ZONE);
-        LocalDateTime start = request.getDateTime();
+        LocalDateTime start = request.getDateTime().atZone(ZONE).toLocalDateTime();
 
         if (start.isBefore(now))
             throw new RuntimeException("Interview cannot be scheduled in the past");
@@ -135,7 +136,7 @@ public class InterviewService {
                 .findById(interviewId)
                 .orElseThrow(() -> new RuntimeException("Interview not found"));
 
-        LocalDateTime newTime = request.getDateTime();
+        LocalDateTime newTime = request.getDateTime().atZone(ZONE).toLocalDateTime();
 
         LocalDateTime now = LocalDateTime.now(ZONE);
 
@@ -228,6 +229,13 @@ public class InterviewService {
                 .stream()
                 .map(this::mapToDTO)
                 .toList();
+    }
+
+    public Integer getTotalInterviews(Long userId) {
+        List<InterviewEntity> interviewEntities = interviewRepository.findByApplication_UserId(userId);
+        if(interviewEntities.isEmpty())
+            return 0;
+        return interviewEntities.size();
     }
 
     @Getter

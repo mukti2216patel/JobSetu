@@ -48,9 +48,14 @@ public class JwtAuthFilter implements WebFilter {
                 .flatMap(auth -> {
 
                     Map<String, Object> claims = (Map<String, Object>) auth.getPrincipal();
-
+                    log.info("Principal Value: {}", auth.getPrincipal());
                     String userId = claims.get("id").toString();
-                    String email = claims.get("sub").toString();
+                    if (userId == null ) {
+                        return Mono.empty();
+                    }
+                    Object subObj = claims.get("sub");
+                    if (subObj == null) subObj = claims.get("email");
+                    String email = (subObj != null) ? subObj.toString() : "UNKNOWN";
 
                     ServerWebExchange mutatedExchange = exchange.mutate()
                             .request(r -> r.headers(h -> {

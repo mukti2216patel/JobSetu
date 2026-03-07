@@ -22,8 +22,9 @@ public class InterviewResponseDTO {
     private String candidateName; // snapshot from JobApplication
     private String interviewer;   // optional
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss]", timezone = "Asia/Kolkata")
     private LocalDateTime dateTime;
+
     private String link;          // Zoom / Meet / Teams link
 
     private InterviewStatus status;

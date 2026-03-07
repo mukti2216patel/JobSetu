@@ -14,12 +14,10 @@ import java.time.OffsetDateTime;
 @AllArgsConstructor
 @Builder
 public class CompanyEntity {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /* Basic Info */
     @Column(nullable = false, length = 200)
     private String name;
 

@@ -36,8 +36,4 @@ public class AdminService {
         claims.put("id", admin.getId());
         return jwtService.generateToken(email , claims);
     }
-
-    public void addCompanyRequest(AdminCompanyRequest request) {
-
-    }
 }

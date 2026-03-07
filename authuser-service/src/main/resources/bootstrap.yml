@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: authuser-service
   mail:
     host: smtp-relay.brevo.com
     port: 587
@@ -11,6 +13,24 @@ spring:
           starttls:
             enable: true
         debug: true
+
+  cloud:
+    bootstrap:
+      enabled: true
+    config:
+      discovery:
+        enabled: true
+        service-id: CONFIGSERVER
+      fail-fast: true
+      retry:
+        initial-interval: 3000  # Wait 3 seconds between tries
+        max-attempts: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:8761/eureka/
+
 
 #logging:
 #  level:

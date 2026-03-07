@@ -12,10 +12,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class JobEventProducer {
 
-    private final KafkaTemplate<String, Object> jobKafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void sendJobCreated(JobCreatedEvent  jobCreatedEvent)
     {
-        jobKafkaTemplate.send("job.created" , jobCreatedEvent);
+        kafkaTemplate.send("job.created" , jobCreatedEvent);
     }
 }

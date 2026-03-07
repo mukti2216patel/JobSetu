@@ -3,6 +3,7 @@ package com.jobsetu.adminservice.controllers;
 import com.jobsetu.adminservice.dto.*;
 import com.jobsetu.adminservice.services.DashboardStatsService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
@@ -15,6 +16,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/admin/dashboard")
 @RequiredArgsConstructor
+@Slf4j
 public class AdminDashboardController {
     private final DashboardStatsService statsService;
 
@@ -63,9 +65,11 @@ public class AdminDashboardController {
         return statsService.deleteUser(id);
     }
 
-    @GetMapping("/recent-activities")
-    public Flux<List<AuditLogDTO>> getRecentActivities() {
-        return Flux.interval(Duration.ofSeconds(5))
-                .flatMap(seq -> statsService.getRecentActivities());
+    @GetMapping(value = "/recent-activities", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<AuditLogDTO> getRecentActivities() {
+        return Flux.interval(Duration.ofSeconds(10))
+                .flatMap(seq -> statsService.getRecentActivities())
+                .flatMapIterable(list -> list)
+                .doOnError(err -> log.error("SSE error", err));
     }
 }

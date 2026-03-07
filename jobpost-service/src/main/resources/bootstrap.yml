@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: jobpost-service
+  cloud:
+    bootstrap:
+      enabled: true
+    config:
+      # Use discovery to find the config server instead of a hardcoded URL
+      discovery:
+        enabled: true
+        service-id: CONFIGSERVER
+      fail-fast: true
+      retry:
+        initial-interval: 3000  # Wait 3 seconds between tries
+        max-attempts: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:8761/eureka/

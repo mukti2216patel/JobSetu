@@ -56,10 +56,10 @@ public class OAuth2SucessHandler implements AuthenticationSuccessHandler {
         }
 
         boolean isNewUser = false;
-        String roleStr = (String) request.getSession().getAttribute("role");
-        log.info("role is : {}" + roleStr);
+        String state = request.getParameter("state");
+        String roleStr = (state != null && state.contains("__ROLE__")) ? state.split("__ROLE__")[1] : "JOBSEEKER";
         UserRole role = UserRole.valueOf(roleStr.toUpperCase());
-
+        log.info("role is : {}" + roleStr);
         UserEntity user = authRepository.findByEmail(email).orElse(null);
         if (user == null) {
             isNewUser = true;

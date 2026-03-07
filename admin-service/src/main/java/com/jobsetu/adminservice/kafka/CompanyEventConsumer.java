@@ -50,7 +50,7 @@ public class CompanyEventConsumer {
                 .build();
 
         requestRepository.save(request);
-        adminService.addCompanyRequest(request);
+//        adminService.addCompanyRequest(request);
 
         log.info("Company request saved for admin approval: {}", request.getId());
 

@@ -19,6 +19,8 @@ public class InterviewController {
 
     private final InterviewService interviewService;
 
+
+
     @GetMapping
     public ResponseEntity<List<InterviewResponseDTO>> getInterviewsByDate(
             @RequestParam String date,
@@ -83,6 +85,16 @@ public class InterviewController {
 
         return ResponseEntity.ok(
                 interviewService.getInterviewsForJobSeeker(userId)
+        );
+    }
+
+
+    @GetMapping("/count")
+    public ResponseEntity<Integer> getTotalInterviews(
+            @RequestHeader("X-USER-ID") Long userId
+    ) {
+        return ResponseEntity.ok(
+                interviewService.getTotalInterviews(userId)
         );
     }
 }

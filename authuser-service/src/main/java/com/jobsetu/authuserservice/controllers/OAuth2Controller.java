@@ -9,24 +9,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
-
 @RestController
 @Slf4j
 @RequestMapping("/api/v1/auth/oauth2")
 public class OAuth2Controller {
 
     @GetMapping("/authorize/google")
-    public void googleLogin(@RequestParam String role, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        request.getSession().setAttribute("role", role);
-        String authUserServiceUrl = "http://localhost:8085/oauth2/authorization/google?prompt=select_account";
-        response.sendRedirect(authUserServiceUrl);
+    public void googleLogin(@RequestParam String role, HttpServletResponse response) throws IOException {
+        response.sendRedirect("http://localhost:8080/oauth2/authorization/google?role=" + role);
     }
 
     @GetMapping("/authorize/facebook")
-    public void facebookLogin(@RequestParam String role, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        request.getSession().setAttribute("role", role);
-        response.sendRedirect(
-                "http://localhost:8085/oauth2/authorization/facebook?prompt=select_account"
-        );
+    public void facebookLogin(@RequestParam String role, HttpServletResponse response) throws IOException {
+        response.sendRedirect("http://localhost:8080/oauth2/authorization/facebook?role=" + role);
     }
 }

@@ -9,14 +9,20 @@ spring:
           username: mukti2216patel
           password: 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
           default-label: main
+          timeout: 30
 
 server:
   port: 7070
 
 eureka:
   client:
+    register-with-eureka: true
+    fetch-registry: true
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: http://discovery-service:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
 
 logging:
   level:

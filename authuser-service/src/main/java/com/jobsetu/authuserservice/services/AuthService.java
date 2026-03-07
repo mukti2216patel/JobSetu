@@ -65,8 +65,13 @@ public class AuthService {
         }
 
         String otp = generateOtp();
-        redisTemplate.opsForValue().set("signup:otp:" + email, otp, OTP_TTL_SECONDS, TimeUnit.SECONDS);
-
+        try {
+            redisTemplate.opsForValue().set("signup:otp:" + email, otp, OTP_TTL_SECONDS, TimeUnit.SECONDS);
+        }
+        catch(Exception e) {
+            log.error("Error occurred while trying to set OTP for email: {}", email, e);
+            throw new UserExistsException("Redis Not Connected");
+        }
         log.info("Generated OTP for signup: {}", otp);
         sendOtpEmail(email, otp, AuthAction.SIGNUP);
         log.info("SIGNUP OTP sent to {}", email);

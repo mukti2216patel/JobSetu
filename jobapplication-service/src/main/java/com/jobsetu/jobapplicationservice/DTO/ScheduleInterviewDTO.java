@@ -1,5 +1,6 @@
 package com.jobsetu.jobapplicationservice.DTO;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -15,6 +16,7 @@ public class ScheduleInterviewDTO {
     private Long applicationId;
 
     @NotNull(message = "Interview date and time is required")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss]", timezone = "Asia/Kolkata")
     private LocalDateTime dateTime;
 
     @NotBlank(message = "Interviewer name is required")

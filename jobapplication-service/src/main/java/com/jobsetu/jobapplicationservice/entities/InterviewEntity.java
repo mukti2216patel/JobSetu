@@ -26,10 +26,9 @@ public class InterviewEntity {
     @JoinColumn(name = "application_id", nullable = false)
     private JobApplicationEntity application;
 
-    private Long recruiterId; // Optional: redundant for quick query
-    private Long jobId;       // Optional: redundant snapshot
+    private Long recruiterId;
+    private Long jobId;
 
-    // ---------------- INTERVIEW DETAILS ----------------
     private LocalDateTime dateTime;
 
     private String interviewer; // Name or ID of the interviewer

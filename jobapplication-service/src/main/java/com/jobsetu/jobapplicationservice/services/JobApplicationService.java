@@ -47,10 +47,6 @@ public class JobApplicationService {
 
     public void applyForJob(Long jobId, Long userId, ApplyJobDTO request) {
 
-        jobApplicationRepository.findByJobIdAndUserId(jobId, userId)
-                .ifPresent(a -> {
-                    throw new RuntimeException("You already applied for this job");
-                });
 
         JobPostResponseDTO job = jobPostServiceClient.getJobById(jobId).getBody();
 
@@ -135,7 +131,12 @@ public class JobApplicationService {
 
                 .build();
 
-        JobApplicationEntity saved = jobApplicationRepository.save(application);
+        JobApplicationEntity saved;
+        try {
+            saved = jobApplicationRepository.save(application);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new RuntimeException("You already applied for this job");
+        }
 
         JobApplicationCreatedEvent event = JobApplicationCreatedEvent.newBuilder()
                 .setEventId(UUID.randomUUID().toString())
@@ -379,5 +380,9 @@ public class JobApplicationService {
     public StatsResponseDTO getTotalApplications() {
         Integer total =  jobApplicationRepository.findAll().size();
         return new StatsResponseDTO(total , 0);
+    }
+
+    public @Nullable Integer getShortlistedApplicationsCount() {
+        return getShortlistedApplications().size();
     }
 }

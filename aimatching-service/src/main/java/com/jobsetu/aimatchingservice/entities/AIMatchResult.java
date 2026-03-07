@@ -10,7 +10,7 @@ import java.util.List;
 @Table(
         name = "ai_match_results",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"jobId", "applicationId"})
+                @UniqueConstraint(columnNames = {"job_id", "application_id"})
         }
 )
 @Data

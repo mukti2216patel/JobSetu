@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -40,12 +39,11 @@ public class JobPostEntity {
     private String city;
 
     @Column(nullable = false)
-    private String workMode; // ONSITE | REMOTE | HYBRID
+    private String workMode;
 
     private Boolean isLocationRestricted;
     private Boolean isRemote;
 
-    // ---------- JOB STRUCTURE ----------
     @Column(nullable = false)
     private String jobType;
 
@@ -55,7 +53,6 @@ public class JobPostEntity {
     @Column(nullable = false)
     private Integer openingsCount;
 
-    // ---------- QUALIFICATIONS ----------
     @Column(nullable = false)
     private Integer minExperience;
 
@@ -63,7 +60,6 @@ public class JobPostEntity {
 
     private Integer travelPercentage;
 
-    // ---------- COMPENSATION ----------
     @Column(nullable = false)
     private String salaryType; // YEARLY | MONTHLY
 
@@ -97,7 +93,7 @@ public class JobPostEntity {
 
     private Integer viewCount=0;
 
-    private Integer applicationCount=0;
+    private Integer applicationCount = 0;
 
     @Column(nullable = false)
     private Long recruiterId;
@@ -122,8 +118,6 @@ public class JobPostEntity {
     @OneToOne(mappedBy = "jobPost", cascade = CascadeType.ALL, orphanRemoval = true)
     private JobInterviewProcessEntity interviewProcess;
 
-
-    // ---------- STATUS ----------
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private JobStatus status;

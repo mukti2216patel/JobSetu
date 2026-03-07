@@ -31,14 +31,16 @@ public interface JobPostRepository extends JpaRepository<JobPostEntity, Long> {
     );
 
     @Modifying
+    @Transactional
     @Query(value = """
-            UPDATE job_post as j 
-            SET j.status = 'EXPIRED'
-            WHERE j.status = 'ACTIVE'
-              AND  j.jobExpiryDate < NOW()
-            RETURNING j.id
-            """, nativeQuery = true)
-    List<UUID> expireJobsAndReturnIds();
+        UPDATE job_posts 
+        SET status = 'EXPIRED',
+            expired_at = NOW() 
+        WHERE status = 'ACTIVE'
+          AND job_expiry_date < CURRENT_DATE
+        RETURNING id
+        """, nativeQuery = true)
+    List<Long> expireJobsAndReturnIds();
 
     List<JobPostEntity> getAllByStatusAndRecruiterId(JobStatus status, Long recruiterId);
 

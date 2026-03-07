@@ -7,36 +7,31 @@ import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequ
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.http.HttpServletRequest;
-
 @Component
 public class CustomAuthorizationRequestResolver implements OAuth2AuthorizationRequestResolver {
-
     private final DefaultOAuth2AuthorizationRequestResolver defaultResolver;
 
-    public CustomAuthorizationRequestResolver(ClientRegistrationRepository clientRegistrationRepository) {
-        this.defaultResolver = new DefaultOAuth2AuthorizationRequestResolver(
-                clientRegistrationRepository,
-                "/oauth2/authorization"
-        );
+    public CustomAuthorizationRequestResolver(ClientRegistrationRepository repo) {
+        this.defaultResolver = new DefaultOAuth2AuthorizationRequestResolver(repo, "/oauth2/authorization");
     }
 
     @Override
     public OAuth2AuthorizationRequest resolve(HttpServletRequest request) {
-        OAuth2AuthorizationRequest req = defaultResolver.resolve(request);
-        return customizeAuthorizationRequest(req);
+        String role = request.getParameter("role");
+        return customize(defaultResolver.resolve(request), role);
     }
 
     @Override
     public OAuth2AuthorizationRequest resolve(HttpServletRequest request, String clientRegistrationId) {
-        OAuth2AuthorizationRequest req = defaultResolver.resolve(request, clientRegistrationId);
-        return customizeAuthorizationRequest(req);
+        String role = request.getParameter("role");
+        return customize(defaultResolver.resolve(request, clientRegistrationId), role);
     }
 
-    private OAuth2AuthorizationRequest customizeAuthorizationRequest(OAuth2AuthorizationRequest request) {
-        if (request == null) return null;
-
-        // Add prompt=select_account to always show account picker
-        return OAuth2AuthorizationRequest.from(request)
+    private OAuth2AuthorizationRequest customize(OAuth2AuthorizationRequest req, String role) {
+        if (req == null) return null;
+        String newState = (role != null) ? req.getState() + "__ROLE__" + role : req.getState();
+        return OAuth2AuthorizationRequest.from(req)
+                .state(newState)
                 .additionalParameters(params -> params.put("prompt", "select_account"))
                 .build();
     }

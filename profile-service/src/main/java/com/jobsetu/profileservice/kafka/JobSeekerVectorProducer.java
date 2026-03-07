@@ -11,9 +11,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class JobSeekerVectorProducer {
-
-    @Qualifier("jobSeekerVectorKafkaTemplate")
-    private final KafkaTemplate<String, JobSeekerVectorEvent> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     private static final String TOPIC = "jobseeker-vector-topic";
 

@@ -119,6 +119,7 @@ public class JobPostMapper {
                 .department(dto.getDepartment())
                 .country(dto.getCountry())
                 .viewCount(dto.getViewCount())
+                .applicationCount(dto.getApplicationCount())
                 .state(dto.getState())
                 .city(dto.getCity())
                 .workMode(dto.getWorkMode())
@@ -220,7 +221,6 @@ public class JobPostMapper {
         existing.setJobDescription(dto.getJobDescription());
         existing.setJobCategory(dto.getJobCategory());
         existing.setDepartment(dto.getDepartment());
-
         existing.setCountry(dto.getCountry());
         existing.setState(dto.getState());
         existing.setCity(dto.getCity());
