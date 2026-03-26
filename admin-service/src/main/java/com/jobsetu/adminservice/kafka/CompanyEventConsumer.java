@@ -25,10 +25,10 @@ public class CompanyEventConsumer {
 
         CompanyEvent event = record.value();
 
-        log.info("=== NEW COMPANY EVENT RECEIVED ===");
-        log.info("ID: {}", event.getId());
-        log.info("Name: {}", event.getName());
-        log.info("Email: {}", event.getEmail());
+       // log.info("=== NEW COMPANY EVENT RECEIVED ===");
+//        log.info("ID: {}", event.getId());
+//        log.info("Name: {}", event.getName());
+//        log.info("Email: {}", event.getEmail());
 
         AdminCompanyRequest request = AdminCompanyRequest.builder()
                 .companyId(event.getId())
@@ -52,7 +52,7 @@ public class CompanyEventConsumer {
         requestRepository.save(request);
 //        adminService.addCompanyRequest(request);
 
-        log.info("Company request saved for admin approval: {}", request.getId());
+       // log.info("Company request saved for admin approval: {}", request.getId());
 
         emailutil.sendEmail(
                 event.getEmail().toString(),
@@ -62,6 +62,6 @@ public class CompanyEventConsumer {
                         "You will be notified once it is verified.\n\n— Admin Team"
         );
 
-        log.info("==================================");
+     //   log.info("==================================");
     }
 }

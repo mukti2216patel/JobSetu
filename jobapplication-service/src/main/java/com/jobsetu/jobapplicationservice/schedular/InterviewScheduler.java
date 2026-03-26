@@ -21,7 +21,7 @@ public class InterviewScheduler{
     private final InterviewRepository interviewRepository;
     private final JobApplicationRepository jobApplicationRepository;
 
-    @Scheduled(cron = "0 0 * * * *") // every hour
+    @Scheduled(cron = "0 0 * * * *")
     @Transactional
     public void closeExpiredInterviews() {
 

@@ -17,7 +17,7 @@ public class AdminAuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AdminLoginRequest request) {
-        log.info("Login request: {}", request);
+        //log.info("Login request: {}", request);
         String token = adminService.login(request.getEmail(), request.getPassword());
         return ResponseEntity.ok(token);
     }
