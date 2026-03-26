@@ -29,6 +29,8 @@ public class CompanyEntity {
     @Column(length = 100)
     private String industry;
 
+    private Integer jobCount=0;
+
     @Column(length = 50)
     private String companySize;
 

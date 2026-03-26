@@ -6,6 +6,7 @@ import com.jobsetu.auditcommon.AuditServiceName;
 import com.jobsetu.auditcommon.AuditServiceProducer;
 import com.jobsetu.auditcommon.avro.AuditLogEvent;
 import com.jobsetu.events.JobApplicationCreatedEvent;
+import com.jobsetu.events.JobApplicationStatusUpdatedEvent;
 import com.jobsetu.jobapplicationservice.DTO.*;
 import com.jobsetu.jobapplicationservice.clients.AuthServiceClient;
 import com.jobsetu.jobapplicationservice.clients.JobPostServiceClient;
@@ -18,6 +19,7 @@ import com.jobsetu.jobapplicationservice.kafka.JobApplicationProducer;
 import com.jobsetu.jobapplicationservice.repositories.JobApplicationRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class JobApplicationService {
 
     private final JobApplicationRepository jobApplicationRepository;
@@ -50,6 +53,7 @@ public class JobApplicationService {
                 });
 
         JobPostResponseDTO job = jobPostServiceClient.getJobById(jobId).getBody();
+
 
         if (job == null) {
             throw new RuntimeException("Job not found");
@@ -163,6 +167,8 @@ public class JobApplicationService {
                         .setAction(AuditActionType.APPLICATION_CREATED.name())
                         .build()
         );
+
+        jobPostServiceClient.updateApplicationCount(jobId);
     }
 
     private String buildFullName(UserDTO user) {
@@ -263,16 +269,8 @@ public class JobApplicationService {
         JobApplicationEntity application = jobApplicationRepository.findById(applicationId)
                 .orElseThrow(() -> new RuntimeException("Application not found"));
 
-        if (!application.getRecruiterId().toString().equals(userId)) {
-            throw new RuntimeException("You are not authorized to reject this application");
-        }
-
         if (application.getStatus() == ApplicationStatus.REJECTED) {
             throw new RuntimeException("Application already rejected");
-        }
-
-        if (application.getStatus() == ApplicationStatus.HIRED) {
-            throw new RuntimeException("Cannot reject a hired candidate");
         }
 
         application.setStatus(ApplicationStatus.REJECTED);
@@ -285,6 +283,16 @@ public class JobApplicationService {
                 saved.getJobTitle(),
                 saved.getCompanyName()
         );
+
+        JobApplicationStatusUpdatedEvent event =
+                JobApplicationStatusUpdatedEvent.newBuilder()
+                        .setApplicationId(application.getId())
+                        .setJobId(application.getJobId())
+                        .setUserId(application.getUserId())
+                        .setStatus(application.getStatus().name())
+                        .build();
+
+        jobApplicationProducer.publishJobApplicationStatusUpdatedEvent(event);
     }
 
     @Transactional
@@ -293,10 +301,6 @@ public class JobApplicationService {
         JobApplicationEntity application = jobApplicationRepository.findById(applicationId)
                 .orElseThrow(() -> new RuntimeException("Application not found"));
 
-        if (!application.getRecruiterId().toString().equals(userId)) {
-            throw new RuntimeException("You are not authorized to shortlist this application");
-        }
-
         if (application.getStatus() == ApplicationStatus.SHORTLISTED) {
             throw new RuntimeException("Application already shortlisted");
         }
@@ -304,11 +308,6 @@ public class JobApplicationService {
         if (application.getStatus() == ApplicationStatus.REJECTED) {
             throw new RuntimeException("Cannot shortlist a rejected candidate");
         }
-
-        if (application.getStatus() == ApplicationStatus.HIRED) {
-            throw new RuntimeException("Application already hired");
-        }
-
         application.setStatus(ApplicationStatus.SHORTLISTED);
         application.setShortlistedAt(LocalDateTime.now());
 
@@ -319,6 +318,16 @@ public class JobApplicationService {
                 saved.getJobTitle(),
                 saved.getCompanyName()
         );
+
+        JobApplicationStatusUpdatedEvent event =
+                JobApplicationStatusUpdatedEvent.newBuilder()
+                        .setApplicationId(application.getId())
+                        .setJobId(application.getJobId())
+                        .setUserId(application.getUserId())
+                        .setStatus(application.getStatus().name())
+                        .build();
+
+            jobApplicationProducer.publishJobApplicationStatusUpdatedEvent(event);
     }
 
     public List<JobApplicationResponseDTO> getShortlistedApplications() {
@@ -335,5 +344,40 @@ public class JobApplicationService {
         JobApplicationEntity entity =  jobApplicationRepository.findById(applicationId).orElseThrow(()-> new RuntimeException("Application not found"));
         JobApplicationResponseDTO dto =  modelMapper.map(entity, JobApplicationResponseDTO.class);
         return dto;
+    }
+
+    public List<LocalDateTime> getWeeklyApplications() {
+
+        log.info("Fetching applications from last 7 days...");
+
+        LocalDateTime lastWeek = LocalDateTime.now().minusDays(7);
+        log.debug("Filtering applications after: {}", lastWeek);
+
+        List<JobApplicationEntity> allApplications = jobApplicationRepository.findAll();
+        log.debug("Total applications fetched from DB: {}", allApplications.size());
+
+        List<LocalDateTime> result = allApplications.stream()
+                .filter(app -> {
+                    boolean isValid = app.getAppliedAt() != null &&
+                            app.getAppliedAt().isAfter(lastWeek);
+
+                    if (isValid) {
+                        log.debug("Valid application found: id={}, appliedAt={}",
+                                app.getId(), app.getAppliedAt());
+                    }
+
+                    return isValid;
+                })
+                .map(JobApplicationEntity::getAppliedAt)
+                .toList();
+
+        log.info("Total applications in last 7 days: {}", result.size());
+
+        return result;
+    }
+
+    public StatsResponseDTO getTotalApplications() {
+        Integer total =  jobApplicationRepository.findAll().size();
+        return new StatsResponseDTO(total , 0);
     }
 }

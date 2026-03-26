@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface AuthRepository extends JpaRepository<UserEntity, Long> {
@@ -18,4 +20,5 @@ public interface AuthRepository extends JpaRepository<UserEntity, Long> {
             """)
     long countUsersBetween(OffsetDateTime start, OffsetDateTime end);
 
+    List<UserEntity> findTop10ByDeletedFalseOrderByCreatedAtDesc();
 }

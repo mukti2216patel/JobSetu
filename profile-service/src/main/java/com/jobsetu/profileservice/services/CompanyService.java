@@ -162,4 +162,11 @@ public class CompanyService {
         return new StatsResponseDTO(current, percent);
     }
 
+    public void incrementJobCount(long companyId) {
+        companyRepository.findById(companyId).ifPresent(company -> {
+            company.setJobCount(company.getJobCount() + 1);
+        });
+    }
+
+
 }

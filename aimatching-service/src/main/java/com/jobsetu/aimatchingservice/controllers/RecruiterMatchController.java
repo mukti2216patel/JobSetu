@@ -18,6 +18,6 @@ public class RecruiterMatchController {
     public List<MatchResponse> getRankedApplicants(
             @PathVariable Long jobId
     ) {
-        return recruiterSemanticMatchService.rankApplicationsForJob(jobId);
+        return recruiterSemanticMatchService.getMatches(jobId);
     }
 }

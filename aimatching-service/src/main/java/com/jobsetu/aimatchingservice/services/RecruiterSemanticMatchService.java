@@ -1,75 +1,81 @@
 package com.jobsetu.aimatchingservice.services;
 
 import com.jobsetu.aimatchingservice.DTO.MatchResponse;
+import com.jobsetu.aimatchingservice.entities.AIMatchResult;
+import com.jobsetu.aimatchingservice.repositories.AIMatchResultRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-
+import java.util.*;
+import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RecruiterSemanticMatchService {
 
-    @Autowired
     private final VectorStore vectorStore;
     private final AITagService aiTagService;
+    private final AIMatchResultRepository aiMatchResultRepository;
 
-    public List<MatchResponse> rankApplicationsForJob(Long jobId) {
-
+    // ✅ ADDED @Transactional to ensure delete and save happen in one safe block
+    @Transactional
+    public void analyzeAndStoreMatches(Long jobId) {
         String jobIdString = String.valueOf(jobId);
-        SearchRequest jobFetchRequest = SearchRequest.builder()
-                .query("job search")
-                .topK(1)
-                .filterExpression("type == 'job' && jobId == '" + jobIdString + "'")
-                .build();
 
-        List<Document> jobDocs = vectorStore.similaritySearch(jobFetchRequest);
+        SearchRequest jobReq = SearchRequest.builder().query("job").topK(1)
+                .filterExpression("type == 'job' && jobId == '" + jobIdString + "'").build();
+        List<Document> jobDocs = vectorStore.similaritySearch(jobReq);
+        if (jobDocs.isEmpty()) return;
 
-        if (jobDocs.isEmpty()) {
-            System.out.println("No job document found for jobId=" + jobId);
-            return List.of();
+        SearchRequest rankingReq = SearchRequest.builder().query(jobDocs.get(0).getText()).topK(50)
+                .filterExpression("type == 'application' && jobId == '" + jobIdString + "'").build();
+        List<Document> results = vectorStore.similaritySearch(rankingReq);
+
+        Map<Long, List<Document>> grouped = results.stream()
+                .filter(d -> d.getMetadata().get("applicationId") != null)
+                .collect(Collectors.groupingBy(d -> Long.valueOf(d.getMetadata().get("applicationId").toString())));
+
+        // ✅ CRITICAL: Delete and then FLUSH to ensure DB is empty before we add new ones
+        aiMatchResultRepository.deleteByJobId(jobId);
+        aiMatchResultRepository.flush();
+
+        for (Map.Entry<Long, List<Document>> entry : grouped.entrySet()) {
+            Document bestDoc = entry.getValue().stream()
+                    .max(Comparator.comparingDouble(Document::getScore)).get();
+
+            Map<String, Object> tags = aiTagService.extractTags(jobDocs.get(0).getText(), bestDoc.getText());
+
+            AIMatchResult result = AIMatchResult.builder()
+                    .jobId(jobId)
+                    .applicationId(entry.getKey())
+                    .userId(Long.valueOf(bestDoc.getMetadata().get("userId").toString()))
+                    .score(bestDoc.getScore())
+                    .skillsMatched((List<String>) tags.get("skillsMatched"))
+                    .experienceMatch((Boolean) tags.get("experienceMatch"))
+                    .build();
+
+            aiMatchResultRepository.saveAndFlush(result); // ✅ Force save now
         }
+    }
 
-        String jobText = jobDocs.get(0).getText();
-        if (jobText == null || jobText.isBlank()) {
-            System.out.println("Job text is empty for jobId=" + jobId);
-            return List.of();
-        }
+    public List<MatchResponse> getMatches(Long jobId) {
+        // Run the analysis
+        analyzeAndStoreMatches(jobId);
 
-        SearchRequest rankingRequest = SearchRequest.builder()
-                .query(jobText)
-                .topK(20)
-                .filterExpression("type == 'application' && jobId == '" + jobIdString + "'")
-                .build();
-
-        List<Document> results = vectorStore.similaritySearch(rankingRequest);
-
-        if (results.isEmpty()) {
-            System.out.println("No applications found for jobId=" + jobId);
-            return List.of();
-        }
-
-        return results.stream()
-                .map(doc -> {
-                    String candidateText = doc.getText();
-
-                    Map<String, Object> tags = aiTagService.extractTags(jobText, candidateText);
-                    List<String> skillsMatched = (List<String>) tags.get("skillsMatched");
-                    boolean experienceMatch = (Boolean) tags.get("experienceMatch");
-
-                    return new MatchResponse(
-                            doc.getMetadata().get("applicationId").toString(),
-                            doc.getMetadata().get("userId").toString(),
-                            doc.getScore(),
-                            skillsMatched,
-                            experienceMatch
-                    );
-                })
+        // Fetch fresh data from DB
+        return aiMatchResultRepository.findByJobIdOrderByScoreDesc(jobId).stream()
+                .map(r -> new MatchResponse(
+                        String.valueOf(r.getApplicationId()),
+                        String.valueOf(r.getUserId()),
+                        r.getScore(),
+                        r.getSkillsMatched(),
+                        r.getExperienceMatch()
+                ))
                 .toList();
     }
 }

@@ -178,4 +178,24 @@ public class JobPostService {
         return dtos;
     }
 
+    public List<LocalDateTime> getWeeklyActivatedJobs() {
+        LocalDateTime lastWeek = LocalDateTime.now().minusDays(7);
+
+        return jobPostRepository.findAll().stream()
+                .filter(job -> job.getActivatedAt() != null &&
+                        job.getActivatedAt().isAfter(lastWeek))
+                .map(JobPostEntity::getActivatedAt)
+                .toList();
+    }
+
+    public List<JobPostResponseDTO> getTopJobs() {
+        List<JobPostEntity> jobs = jobPostRepository.findTop10ByStatusOrderByApplicationCountDesc(JobStatus.ACTIVE);
+        return jobs.stream().map(JobPostMapper::toDto).collect(Collectors.toList());
+    }
+
+    public void updateApplicationCount(Long jobId) {
+        JobPostEntity entity = jobPostRepository.findById(jobId).orElseThrow(() -> new RuntimeException("Job not found"));
+        entity.setApplicationCount(entity.getApplicationCount() + 1);
+        jobPostRepository.save(entity);
+    }
 }

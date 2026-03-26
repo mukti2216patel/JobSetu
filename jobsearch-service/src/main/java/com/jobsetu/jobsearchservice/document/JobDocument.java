@@ -78,9 +78,6 @@ public class JobDocument {
     @Field(type = FieldType.Double)
     private Double salaryMax;
 
-    @Field(type = FieldType.Keyword)
-    private String status;
-
     @Field(type = FieldType.Date)
     private Long createdAt;
 }

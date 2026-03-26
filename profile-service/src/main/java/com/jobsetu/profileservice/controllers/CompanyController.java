@@ -5,6 +5,7 @@ import com.jobsetu.profileservice.DTO.*;
 import com.jobsetu.profileservice.entities.*;
 import com.jobsetu.profileservice.kafka.CompanyEventProducer;
 import com.jobsetu.profileservice.services.CompanyService;
+import com.jobsetu.profileservice.services.ProfileStatsService;
 import com.jobsetu.profileservice.services.RecruiterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class CompanyController {
 
     private final CompanyService companyService;
     private final RecruiterService recruiterService;
+    private final ProfileStatsService profileStatsService;
 
     @GetMapping("/{companyId}")
     public  CompanyDTO getCompanyById(@PathVariable String companyId)
@@ -63,5 +65,7 @@ public class CompanyController {
     {
         return ResponseEntity.ok(companyService.getPendingCompanyStats());
     }
+
+
 }
 

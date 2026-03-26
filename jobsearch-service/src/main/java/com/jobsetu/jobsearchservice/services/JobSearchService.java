@@ -12,6 +12,7 @@ import org.springframework.data.elasticsearch.core.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -21,170 +22,131 @@ public class JobSearchService {
 
     public Page<JobDocument> search(JobSearchCriteria criteria) {
 
+        log.debug("Searching with criteria: {}", criteria);
+
         int page = Math.max(criteria.getPage(), 0);
         int size = Math.max(criteria.getSize(), 10);
 
-        // ---------------- SORTING ----------------
-
-        String sortBy = criteria.getSortBy();
-        String sortOrder = criteria.getSortOrder();
-
-        if (sortBy == null || sortBy.isBlank()) sortBy = "createdAt";
-        if (sortOrder == null || sortOrder.isBlank()) sortOrder = "DESC";
-
-        List<String> allowedSortFields = List.of(
-                "createdAt", "salaryMin", "salaryMax", "minExperience"
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
         );
-
-        if (!allowedSortFields.contains(sortBy)) {
-            sortBy = "createdAt";
-        }
-
-        Sort.Direction direction =
-                "ASC".equalsIgnoreCase(sortOrder)
-                        ? Sort.Direction.ASC
-                        : Sort.Direction.DESC;
-
-        Sort sort = Sort.by(direction, sortBy);
-
-        if (!"createdAt".equals(sortBy)) {
-            sort = sort.and(Sort.by(Sort.Direction.DESC, "createdAt"));
-        }
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        // ---------------- CHECK IF CRITERIA IS EMPTY ----------------
-
-        boolean isKeywordPresent =
-                criteria.getKeyword() != null && !criteria.getKeyword().isBlank();
-
-        boolean hasFilters =
-                isKeywordPresent
-                        || (criteria.getTags() != null && !criteria.getTags().isEmpty())
-                        || (criteria.getCountry() != null && !criteria.getCountry().isBlank())
-                        || (criteria.getState() != null && !criteria.getState().isBlank())
-                        || (criteria.getCity() != null && !criteria.getCity().isBlank())
-                        || (criteria.getWorkMode() != null && !criteria.getWorkMode().isBlank())
-                        || (criteria.getJobType() != null && !criteria.getJobType().isBlank())
-                        || criteria.getMinExperience() != null
-                        || (criteria.getSalaryMin() != null && criteria.getSalaryMax() != null);
 
         BoolQuery.Builder boolQuery = new BoolQuery.Builder();
 
-        // Always filter ACTIVE jobs
-        boolQuery.filter(f -> f.term(t -> t.field("status").value("ACTIVE")));
-
-        // ---------------- IF NO OTHER FILTERS → RETURN ALL ACTIVE ----------------
-
-        if (!hasFilters) {
-
-            NativeQuery query = NativeQuery.builder()
-                    .withQuery(q -> q.bool(boolQuery.build()))
-                    .withPageable(pageable)
-                    .build();
-
-            SearchHits<JobDocument> hits =
-                    operations.search(query, JobDocument.class);
-
-            List<JobDocument> content = hits.getSearchHits()
-                    .stream()
-                    .map(SearchHit::getContent)
-                    .toList();
-
-            return new PageImpl<>(content, pageable, hits.getTotalHits());
-        }
-
-        // ---------------- KEYWORD SEARCH ----------------
-
-        if (isKeywordPresent) {
+        if (isNotBlank(criteria.getKeyword())) {
 
             String keyword = criteria.getKeyword().trim();
 
             boolQuery.should(s -> s.multiMatch(mm -> mm
                     .query(keyword)
-                    .fields("jobTitle.autocomplete^8", "companyName.autocomplete^5")
-            ));
-
-            boolQuery.should(s -> s.multiMatch(mm -> mm
-                    .query(keyword)
-                    .fields("jobTitle^6", "companyName^4", "jobDescription")
-            ));
-
-            boolQuery.should(s -> s.matchPhrase(mp -> mp
-                    .field("jobTitle")
-                    .query(keyword)
-                    .slop(1)
-                    .boost(12.0f)
-            ));
-
-            boolQuery.should(s -> s.multiMatch(mm -> mm
-                    .query(keyword)
-                    .fields("jobTitle^4", "companyName^2", "jobDescription")
-                    .fuzziness("AUTO")
-                    .prefixLength(2)
+                    .fields(
+                            "jobTitle^6",
+                            "jobTitle.autocomplete^8",
+                            "companyName^4"
+                    )
             ));
 
             boolQuery.minimumShouldMatch("1");
         }
 
-        // ---------------- TAGS ----------------
+        applyFilters(boolQuery, criteria);
 
-        if (criteria.getTags() != null && !criteria.getTags().isEmpty()) {
-
-            List<FieldValue> values = criteria.getTags()
-                    .stream()
-                    .map(String::trim)
-                    .map(FieldValue::of)
-                    .toList();
-
-            boolQuery.filter(f -> f.terms(t -> t.field("tags")
-                    .terms(ts -> ts.value(values))));
-        }
-
-        // ---------------- LOCATION ----------------
-
-        if (criteria.getCountry() != null && !criteria.getCountry().isBlank()) {
-            boolQuery.filter(f -> f.term(t ->
-                    t.field("country").value(criteria.getCountry().trim())));
-        }
-
-        if (criteria.getState() != null && !criteria.getState().isBlank()) {
-            boolQuery.filter(f -> f.term(t ->
-                    t.field("state").value(criteria.getState().trim())));
-        }
-
-        if (criteria.getCity() != null && !criteria.getCity().isBlank()) {
-            boolQuery.filter(f -> f.term(t ->
-                    t.field("city").value(criteria.getCity().trim())));
-        }
-
-        if (criteria.getWorkMode() != null && !criteria.getWorkMode().isBlank()) {
-            boolQuery.filter(f -> f.term(t ->
-                    t.field("workMode").value(criteria.getWorkMode().trim())));
-        }
-
-        if (criteria.getJobType() != null && !criteria.getJobType().isBlank()) {
-            boolQuery.filter(f -> f.term(t ->
-                    t.field("jobType").value(criteria.getJobType().trim())));
-        }
-
-        // ---------------- EXECUTE FINAL QUERY ----------------
-
-        NativeQuery query = NativeQuery.builder()
+        NativeQuery nativeQuery = NativeQuery.builder()
                 .withQuery(q -> q.bool(boolQuery.build()))
                 .withPageable(pageable)
                 .build();
 
+        log.info("DEBUG: Elasticsearch Query: {}", nativeQuery.getQuery());
+
         SearchHits<JobDocument> hits =
-                operations.search(query, JobDocument.class);
+                operations.search(nativeQuery, JobDocument.class);
+
+        log.info("DEBUG: Found total hits: {}", hits.getTotalHits());
 
         List<JobDocument> content = hits.getSearchHits()
                 .stream()
                 .map(SearchHit::getContent)
                 .toList();
 
-        log.info(content.toString());
-
         return new PageImpl<>(content, pageable, hits.getTotalHits());
+    }
+
+    private void applyFilters(BoolQuery.Builder boolQuery, JobSearchCriteria criteria) {
+
+        // Tags
+        if (criteria.getTags() != null && !criteria.getTags().isEmpty()) {
+
+            List<FieldValue> values = criteria.getTags()
+                    .stream()
+                    .map(t -> FieldValue.of(t.trim()))
+                    .toList();
+
+            boolQuery.filter(f -> f.terms(t -> t
+                    .field("tags")
+                    .terms(ts -> ts.value(values))
+            ));
+        }
+
+        // Location filters
+
+        if (isNotBlank(criteria.getCountry()))
+            boolQuery.filter(f -> f.term(t -> t
+                    .field("country")
+                    .value(criteria.getCountry().trim())
+            ));
+
+        if (isNotBlank(criteria.getState()))
+            boolQuery.filter(f -> f.term(t -> t
+                    .field("state")
+                    .value(criteria.getState().trim())
+            ));
+
+        if (isNotBlank(criteria.getCity()))
+            boolQuery.filter(f -> f.term(t -> t
+                    .field("city")
+                    .value(criteria.getCity().trim())
+            ));
+
+        // Metadata filters
+
+        if (isNotBlank(criteria.getWorkMode()))
+            boolQuery.filter(f -> f.term(t -> t
+                    .field("workMode")
+                    .value(criteria.getWorkMode().trim())
+            ));
+
+        if (isNotBlank(criteria.getJobType()))
+            boolQuery.filter(f -> f.term(t -> t
+                    .field("jobType")
+                    .value(criteria.getJobType().trim())
+            ));
+
+        // Experience
+
+        if (criteria.getMinExperience() != null) {
+            boolQuery.filter(f -> f.range(r -> r
+                    .number(n -> n
+                            .field("minExperience")
+                            .lte(criteria.getMinExperience().doubleValue())
+                    )
+            ));
+        }
+
+        // Salary
+
+        if (criteria.getSalaryMin() != null) {
+            boolQuery.filter(f -> f.range(r -> r
+                    .number(n -> n
+                            .field("salaryMin")
+                            .gte(criteria.getSalaryMin())
+                    )
+            ));
+        }
+    }
+
+    private boolean isNotBlank(String s) {
+        return s != null && !s.isBlank();
     }
 }

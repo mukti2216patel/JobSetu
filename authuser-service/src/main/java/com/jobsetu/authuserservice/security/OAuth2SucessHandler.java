@@ -12,12 +12,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 @Component
@@ -28,6 +30,7 @@ public class OAuth2SucessHandler implements AuthenticationSuccessHandler {
 
     private final AuthRepository authRepository;
     private final JwtService jwtService;
+    private final RedisTemplate redisTemplate;
 
     @Value("${frontend.redirect.url}")
     private String redirectUrl;
@@ -60,6 +63,11 @@ public class OAuth2SucessHandler implements AuthenticationSuccessHandler {
         UserEntity user = authRepository.findByEmail(email).orElse(null);
         if (user == null) {
             isNewUser = true;
+            redisTemplate.opsForValue().set(
+                    "signup:verified:" + email,
+                    "true",
+                    Duration.ofMinutes(10)
+            );
             user = new UserEntity();
             user.setEmail(email);
             user.setEmailVerified(true);

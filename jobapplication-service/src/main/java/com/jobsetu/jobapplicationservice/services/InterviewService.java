@@ -1,10 +1,13 @@
 package com.jobsetu.jobapplicationservice.services;
 
+import com.jobsetu.events.JobApplicationStatusUpdatedEvent;
 import com.jobsetu.jobapplicationservice.DTO.InterviewResponseDTO;
+import com.jobsetu.jobapplicationservice.DTO.RecruiterDTO;
 import com.jobsetu.jobapplicationservice.DTO.ScheduleInterviewDTO;
-import com.jobsetu.jobapplicationservice.entities.InterviewEntity;
-import com.jobsetu.jobapplicationservice.entities.InterviewStatus;
-import com.jobsetu.jobapplicationservice.entities.JobApplicationEntity;
+import com.jobsetu.jobapplicationservice.DTO.UpdateInterviewDTO;
+import com.jobsetu.jobapplicationservice.clients.ProfileServiceClient;
+import com.jobsetu.jobapplicationservice.entities.*;
+import com.jobsetu.jobapplicationservice.kafka.JobApplicationProducer;
 import com.jobsetu.jobapplicationservice.repositories.InterviewRepository;
 import com.jobsetu.jobapplicationservice.repositories.JobApplicationRepository;
 import lombok.AllArgsConstructor;
@@ -14,8 +17,7 @@ import lombok.Setter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,28 +27,81 @@ public class InterviewService {
 
     private final InterviewRepository interviewRepository;
     private final JobApplicationRepository jobApplicationRepository;
+    private final JobApplicationProducer jobApplicationProducer;
+    private final ProfileServiceClient profileClient;
 
-    public List<InterviewResponseDTO> getInterviewsByDate(LocalDate date) {
-        LocalDateTime startOfDay = date.atStartOfDay();
-        LocalDateTime endOfDay = date.atTime(23, 59, 59);
+    private static final int INTERVIEW_DURATION_MINUTES = 120;
+    private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
 
-        List<InterviewEntity> interviews = interviewRepository
-                .findByDateTimeBetween(startOfDay, endOfDay);
+    public List<InterviewResponseDTO> getInterviewsByDate(
+            LocalDate date,
+            Long userId
+    ) {
 
-        return interviews.stream().map(this::mapToDTO).collect(Collectors.toList());
+        RecruiterDTO recruiter = profileClient.getRecruiterProfile(userId).getBody();
+
+        if (recruiter == null)
+            throw new RuntimeException("Recruiter profile not found");
+
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.atTime(LocalTime.MAX);
+
+        return interviewRepository
+                .findByRecruiterIdAndDateTimeBetween(
+                        recruiter.getId(),
+                        start,
+                        end
+                )
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
     }
 
     @Transactional
-    public InterviewResponseDTO scheduleInterview(ScheduleInterviewDTO request, Long recruiterId) {
+    public InterviewResponseDTO scheduleInterview(
+            ScheduleInterviewDTO request,
+            Long userId
+    ) {
+
+        RecruiterDTO recruiter = profileClient.getRecruiterProfile(userId).getBody();
+
+        if (recruiter == null)
+            throw new RuntimeException("Recruiter profile not found");
+
+        Long recruiterId = recruiter.getId();
+
         JobApplicationEntity application = jobApplicationRepository
                 .findById(request.getApplicationId())
                 .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        if (application.getStatus() != ApplicationStatus.SHORTLISTED)
+            throw new RuntimeException("Interview can only be scheduled for shortlisted candidates");
+
+        if (interviewRepository.existsByApplicationId(application.getId()))
+            throw new RuntimeException("Interview already exists");
+
+        LocalDateTime now = LocalDateTime.now(ZONE);
+        LocalDateTime start = request.getDateTime();
+
+        if (start.isBefore(now))
+            throw new RuntimeException("Interview cannot be scheduled in the past");
+
+        LocalDateTime end = start.plusMinutes(INTERVIEW_DURATION_MINUTES);
+
+        boolean conflict = interviewRepository.existsOverlappingInterview(
+                recruiterId,
+                start,
+                end
+        );
+
+        if (conflict)
+            throw new RuntimeException("Recruiter already has interview in this slot");
 
         InterviewEntity interview = InterviewEntity.builder()
                 .application(application)
                 .jobId(application.getJobId())
                 .recruiterId(recruiterId)
-                .dateTime(request.getDateTime())
+                .dateTime(start)
                 .interviewer(request.getInterviewer())
                 .link(request.getLink())
                 .status(InterviewStatus.SCHEDULED)
@@ -54,44 +109,102 @@ public class InterviewService {
                 .build();
 
         InterviewEntity saved = interviewRepository.save(interview);
+
+        application.setStatus(ApplicationStatus.INTERVIEW_SCHEDULED);
+        jobApplicationRepository.save(application);
+
+        jobApplicationProducer.publishJobApplicationStatusUpdatedEvent(
+                JobApplicationStatusUpdatedEvent.newBuilder()
+                        .setUserId(application.getUserId())
+                        .setApplicationId(application.getId())
+                        .setJobId(saved.getJobId())
+                        .setStatus(ApplicationStatus.INTERVIEW_SCHEDULED.toString())
+                        .build()
+        );
+
         return mapToDTO(saved);
     }
 
     @Transactional
-    public InterviewResponseDTO updateInterview(Long interviewId, ScheduleInterviewDTO request) {
-        InterviewEntity interview = interviewRepository.findById(interviewId)
+    public InterviewResponseDTO updateInterview(
+            Long interviewId,
+            UpdateInterviewDTO request
+    ) {
+
+        InterviewEntity interview = interviewRepository
+                .findById(interviewId)
                 .orElseThrow(() -> new RuntimeException("Interview not found"));
 
-        if (request.getDateTime() != null) interview.setDateTime(request.getDateTime());
-        if (request.getInterviewer() != null) interview.setInterviewer(request.getInterviewer());
-        if (request.getLink() != null) interview.setLink(request.getLink());
+        LocalDateTime newTime = request.getDateTime();
 
-        InterviewEntity updated = interviewRepository.save(interview);
-        return mapToDTO(updated);
+        LocalDateTime now = LocalDateTime.now(ZONE);
+
+        if (newTime.isBefore(now))
+            throw new RuntimeException("Interview cannot be scheduled in past");
+
+        LocalDateTime end = newTime.plusMinutes(INTERVIEW_DURATION_MINUTES);
+
+        boolean conflict = interviewRepository.existsOverlappingInterview(
+                interview.getRecruiterId(),
+                newTime,
+                end
+        );
+
+        if (conflict)
+            throw new RuntimeException("Time slot already booked");
+
+        interview.setDateTime(newTime);
+        interview.setInterviewer(request.getInterviewer());
+        interview.setLink(request.getLink());
+
+        return mapToDTO(interviewRepository.save(interview));
     }
 
     @Transactional
     public void deleteInterview(Long interviewId) {
-        InterviewEntity interview = interviewRepository.findById(interviewId)
+
+        InterviewEntity interview = interviewRepository
+                .findById(interviewId)
                 .orElseThrow(() -> new RuntimeException("Interview not found"));
+
+        JobApplicationEntity application = interview.getApplication();
+
         interviewRepository.delete(interview);
+
+        application.setStatus(ApplicationStatus.SHORTLISTED);
+        jobApplicationRepository.save(application);
     }
 
-    public List<AvailabilitySlot> getAvailability(LocalDate date, Long recruiterId) {
-        LocalDateTime startOfDay = date.atStartOfDay();
-        LocalDateTime endOfDay = date.atTime(23, 59, 59);
+    public List<AvailabilitySlot> getAvailability(
+            LocalDate date,
+            Long userId
+    ) {
 
-        List<InterviewEntity> interviews = interviewRepository
-                .findByRecruiterIdAndDateTimeBetween(recruiterId, startOfDay, endOfDay);
+        RecruiterDTO recruiter = profileClient.getRecruiterProfile(userId).getBody();
 
-        // Map interviews to busy slots
-        return interviews.stream()
-                .map(i -> new AvailabilitySlot(i.getDateTime(), i.getDateTime().plusMinutes(60), "busy"))
+        if (recruiter == null)
+            throw new RuntimeException("Recruiter profile not found");
+
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.atTime(23, 59, 59);
+
+        return interviewRepository
+                .findByRecruiterIdAndDateTimeBetween(
+                        recruiter.getId(),
+                        start,
+                        end
+                )
+                .stream()
+                .map(i -> new AvailabilitySlot(
+                        i.getDateTime(),
+                        i.getDateTime().plusMinutes(INTERVIEW_DURATION_MINUTES),
+                        "busy"
+                ))
                 .collect(Collectors.toList());
     }
 
-    // ---------------- DTO MAPPING ----------------
     private InterviewResponseDTO mapToDTO(InterviewEntity entity) {
+
         return InterviewResponseDTO.builder()
                 .id(entity.getId())
                 .applicationId(entity.getApplication().getId())
@@ -108,14 +221,22 @@ public class InterviewService {
                 .build();
     }
 
-    // ---------------- AVAILABILITY SLOT CLASS ----------------
+    public List<InterviewResponseDTO> getInterviewsForJobSeeker(Long userId) {
+
+        return interviewRepository
+                .findByApplicationUserIdOrderByDateTimeAsc(userId)
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
+    }
+
     @Getter
     @Setter
     @AllArgsConstructor
     public static class AvailabilitySlot {
+
         private LocalDateTime start;
         private LocalDateTime end;
-        private String status; // busy / free
+        private String status;
     }
-
 }

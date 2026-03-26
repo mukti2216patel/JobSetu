@@ -21,6 +21,8 @@ public class JobPostResponseDTO {
     private Long companyId;
     private String comapanyName;
 
+    private Integer applicationCount;
+
     private Long jobId;
     private LocalDateTime createdAt;
 
@@ -100,6 +102,8 @@ public class JobPostResponseDTO {
     @NotNull(message = "Job expiry date is required")
     @Future(message = "Job expiry date must be in the future")
     private LocalDate jobExpiryDate;
+
+    private LocalDateTime activatedAt;
 
     @Valid
     private JobBenefitsDTO benefits;

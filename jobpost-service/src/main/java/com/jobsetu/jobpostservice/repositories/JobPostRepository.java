@@ -41,4 +41,6 @@ public interface JobPostRepository extends JpaRepository<JobPostEntity, Long> {
     List<UUID> expireJobsAndReturnIds();
 
     List<JobPostEntity> getAllByStatusAndRecruiterId(JobStatus status, Long recruiterId);
+
+    List<JobPostEntity> findTop10ByStatusOrderByApplicationCountDesc(JobStatus jobStatus);
 }

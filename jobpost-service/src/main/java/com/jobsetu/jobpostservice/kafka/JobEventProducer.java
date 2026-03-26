@@ -1,6 +1,7 @@
 package com.jobsetu.jobpostservice.kafka;
 
 
+import com.jobsetu.events.JobCreatedEvent;
 import com.jobsetu.events.JobDocumentCreatedEvent;
 import com.jobsetu.events.JobDocumentDeletedEvent;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +14,14 @@ public class JobEventProducer {
 
     private final KafkaTemplate<String, Object> jobKafkaTemplate;
 
-    public void sendJobCreated(JobDocumentCreatedEvent jobDocumentCreatedEvent)
+    public void sendJobDocumentCreated(JobDocumentCreatedEvent jobDocumentCreatedEvent)
     {
         jobKafkaTemplate.send("job.document.created" , jobDocumentCreatedEvent);
+    }
+
+    public void sendJobCreated(JobCreatedEvent  jobCreatedEvent)
+    {
+        jobKafkaTemplate.send("job.created" , jobCreatedEvent);
     }
 
     public void sendJobDeleted(JobDocumentDeletedEvent jobDocumentDeletedEvent)

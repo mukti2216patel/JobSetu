@@ -1,5 +1,6 @@
 package com.jobsetu.jobapplicationservice.DTO;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.jobsetu.jobapplicationservice.entities.InterviewStatus;
 import lombok.*;
 
@@ -21,6 +22,7 @@ public class InterviewResponseDTO {
     private String candidateName; // snapshot from JobApplication
     private String interviewer;   // optional
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime dateTime;
     private String link;          // Zoom / Meet / Teams link
 

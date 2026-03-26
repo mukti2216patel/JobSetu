@@ -32,7 +32,7 @@ public class RecruiterController {
     }
 
     @GetMapping("/details/{userId}")
-    public ResponseEntity<RecruiterDTO> getDetails(@PathVariable String userId) {
+    public ResponseEntity<RecruiterDTO> getDetails(@PathVariable Long userId) {
             return ResponseEntity.ok(recruiterService.getDetails(userId));
     }
 

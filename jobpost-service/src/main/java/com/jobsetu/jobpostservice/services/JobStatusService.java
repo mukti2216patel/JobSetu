@@ -5,10 +5,7 @@ import com.jobsetu.auditcommon.AuditEntityType;
 import com.jobsetu.auditcommon.AuditServiceName;
 import com.jobsetu.auditcommon.AuditServiceProducer;
 import com.jobsetu.auditcommon.avro.AuditLogEvent;
-import com.jobsetu.events.JobDocumentCreatedEvent;
-import com.jobsetu.events.JobDocumentDeletedEvent;
-import com.jobsetu.events.JobVectorEvent;
-import com.jobsetu.events.JobVectorEventType;
+import com.jobsetu.events.*;
 import com.jobsetu.jobpostservice.client.ProfileClient;
 import com.jobsetu.jobpostservice.entities.JobPostEntity;
 import com.jobsetu.jobpostservice.entities.JobStatus;
@@ -91,7 +88,13 @@ public class JobStatusService {
                         : System.currentTimeMillis())
                 .build();
 
-        jobEventProducer.sendJobCreated(event);
+        jobEventProducer.sendJobDocumentCreated(event);
+
+        JobCreatedEvent jobCreatedEvent = new JobCreatedEvent();
+        jobCreatedEvent.setJobId(job.getId());
+        jobCreatedEvent.setCompanyId(job.getCompanyId());
+
+        jobEventProducer.sendJobCreated(jobCreatedEvent);
 
         JobVectorEvent vectorEvent = JobVectorEvent.newBuilder()
                 .setJobId(job.getId().toString())

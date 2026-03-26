@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "JobCreatedEvent",
+  "namespace": "com.jobsetu.events",
+  "fields": [
+    {
+      "name": "jobId",
+      "type": "long"
+    },
+    {
+      "name": "companyId",
+      "type": "long"
+    }
+  ]
+}

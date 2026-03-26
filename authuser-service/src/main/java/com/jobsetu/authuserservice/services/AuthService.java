@@ -18,11 +18,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -94,6 +94,7 @@ public class AuthService {
     }
 
     public String completeProfile(UserDTO dto) {
+
         String email = dto.getEmail().toLowerCase();
         log.info("Completing profile for email: {}", email);
 
@@ -103,10 +104,16 @@ public class AuthService {
             throw new RuntimeException("Email is not verified or verification expired.");
         }
 
-        UserEntity user = new UserEntity();
-        user.setEmail(email);
+        UserEntity user = authRepository.findByEmail(email).orElse(null);
+
+        if (user == null) {
+            // OTP signup flow
+            user = new UserEntity();
+            user.setEmail(email);
+            user.setEmailVerified(true);
+        }
+
         user.setStatus(UserStatus.ACTIVE);
-        user.setEmailVerified(true);
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
         user.setPhoneCode(dto.getPhoneCode());
@@ -120,28 +127,23 @@ public class AuthService {
         UserEntity savedUser = authRepository.save(user);
 
         try {
-            userClient.createJobSeeker(savedUser.getId());
+                userClient.createJobSeeker(savedUser.getId());
+                userClient.createRecruiter(savedUser.getId());
         } catch (Exception e) {
-            log.warn("JobSeeker profile already exists or failed");
-            throw new RuntimeException("Jobseeker not created");
+            log.warn("Profile creation failed: {}", e.getMessage());
         }
-
-        try {
-            userClient.createRecruiter(savedUser.getId());
-        } catch (Exception e) {
-            log.warn("Recruiter profile already exists or failed");
-            throw new RuntimeException("Recruiter not created");
-        }
-
 
         redisTemplate.delete("signup:verified:" + email);
+
         Map<String, Object> claims = new HashMap<>();
-        claims.put("id", user.getId());
-        log.info("Login successful for user: {}", user.getEmail());
+        claims.put("id", savedUser.getId());
+
+        log.info("Login successful for user: {}", savedUser.getEmail());
+
         AuditLogEvent auditEvent = AuditLogEvent.newBuilder()
                 .setEventId(UUID.randomUUID().toString())
                 .setAction(AuditActionType.USER_CREATED.name())
-                .setEntityId(user.getId().toString())
+                .setEntityId(savedUser.getId().toString())
                 .setEntityType(AuditEntityType.USER.name())
                 .setTimestamp(System.currentTimeMillis())
                 .setServiceName(AuditServiceName.AUTHUSERSERVICE.name())
@@ -290,23 +292,71 @@ public class AuthService {
 
     public StatsResponseDTO getUserStats() {
 
-        OffsetDateTime now = OffsetDateTime.now(); // Use OffsetDateTime
+        log.info("Fetching user stats...");
 
-        OffsetDateTime currentStart = now.withDayOfMonth(1).toLocalDate().atStartOfDay().atOffset(now.getOffset());
+        OffsetDateTime now = OffsetDateTime.now();
+
+        OffsetDateTime currentStart = now.withDayOfMonth(1)
+                .toLocalDate()
+                .atStartOfDay()
+                .atOffset(now.getOffset());
+
         OffsetDateTime lastStart = currentStart.minusMonths(1);
         OffsetDateTime lastEnd = currentStart.minusSeconds(1);
 
         long currentMonth = authRepository.countUsersBetween(currentStart, now);
         long lastMonth = authRepository.countUsersBetween(lastStart, lastEnd);
 
-        double percent = 0;
-        if (lastMonth > 0) {
+        log.info("Current month users: {}", currentMonth);
+        log.info("Last month users: {}", lastMonth);
+
+        double percent;
+
+        if (lastMonth == 0) {
+            percent = currentMonth > 0 ? 100.0 : 0.0;  // 🔥 FIX
+        } else {
             percent = ((double) (currentMonth - lastMonth) / lastMonth) * 100;
         }
+
+        log.info("User stats computed: currentMonth={}, lastMonth={}, percent={}",
+                currentMonth, lastMonth, percent);
 
         return new StatsResponseDTO(currentMonth, percent);
     }
 
+    public void deleteUser(Long userId) {
+        UserEntity user = authRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setDeleted(true);
+        authRepository.save(user);
+    }
+
+    public List<RecentUserDTO> getRecentUsers() {
+
+        log.info("Fetching recent users...");
+
+        List<RecentUserDTO> users = authRepository
+                .findTop10ByDeletedFalseOrderByCreatedAtDesc()
+                .stream()
+                .map(user -> {
+                    log.debug("Mapping user: id={}, email={}", user.getId(), user.getEmail());
+
+                    return new RecentUserDTO(
+                            user.getId(),
+                            user.getFirstName(),
+                            user.getEmail(),
+                            user.getRole().toString(),
+                            user.getStatus().toString(),
+                            user.getLastActiveAt()
+                    );
+                })
+                .toList();
+
+        log.info("Total recent users fetched: {}", users.size());
+
+        return users;
+    }
 
     public enum AuthAction {LOGIN, SIGNUP}
 }

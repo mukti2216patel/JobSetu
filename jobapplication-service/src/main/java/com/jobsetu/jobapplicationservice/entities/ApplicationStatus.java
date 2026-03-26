@@ -6,6 +6,6 @@ public enum ApplicationStatus {
     SHORTLISTED,
     INTERVIEW_SCHEDULED,
     REJECTED,
-    HIRED,
-    WITHDRAWN
+    WITHDRAWN,
+    CLOSED
 }

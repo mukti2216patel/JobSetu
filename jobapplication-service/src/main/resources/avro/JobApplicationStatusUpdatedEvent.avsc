@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "JobApplicationStatusUpdatedEvent",
+  "namespace": "com.jobsetu.events",
+  "fields": [
+    {
+      "name": "applicationId",
+      "type": "long"
+    },
+    {
+      "name": "jobId",
+      "type": "long"
+    },
+    {
+      "name": "userId",
+      "type": "long"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    }
+  ]
+}

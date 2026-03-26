@@ -57,6 +57,8 @@ public class UserEntity {
 
     private OffsetDateTime lastActiveAt;
 
+    private boolean deleted = false;
+
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
 }

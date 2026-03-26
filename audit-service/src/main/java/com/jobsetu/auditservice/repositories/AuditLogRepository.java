@@ -1,5 +1,6 @@
 package com.jobsetu.auditservice.repositories;
 
+import com.jobsetu.auditservice.DTO.AuditLogDTO;
 import com.jobsetu.auditservice.entities.AuditLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,4 +18,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     void deleteByTimestampBefore(Instant timestampBefore);
 
     Page<AuditLog> findAll(Specification<AuditLog> spec, Pageable pageable);
+
+    List<AuditLog> findTop10ByOrderByTimestampDesc();
 }

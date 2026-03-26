@@ -94,8 +94,8 @@ public class RecruiterService {
         return mp;
     }
 
-    public RecruiterDTO getDetails(String userId) {
-        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(Long.valueOf(userId)).orElseThrow(() -> {throw new RuntimeException("Recruiter profile does not exist");});
+    public RecruiterDTO getDetails(Long userId) {
+        RecruiterEntity recruiterEntity = recruiterRepository.findByUserId(userId).orElseThrow(() -> {throw new RuntimeException("Recruiter profile does not exist");});
         RecruiterDTO recruiterDTO = new RecruiterDTO();
         recruiterDTO.setId(recruiterEntity.getId());
         recruiterDTO.setDesignation(recruiterEntity.getDesignation());

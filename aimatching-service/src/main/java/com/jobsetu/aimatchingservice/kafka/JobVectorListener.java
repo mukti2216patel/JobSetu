@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +18,15 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class JobVectorListener {
-    @Autowired
+
     private final VectorStore vectorStore;
     private final JobTextBuilder jobTextBuilder;
+
+    private String buildUUID(String jobId) {
+        return UUID.nameUUIDFromBytes(
+                ("job-" + jobId).getBytes()
+        ).toString();
+    }
 
     @KafkaListener(
             topics = "job-vector-events",
@@ -29,35 +34,29 @@ public class JobVectorListener {
     )
     public void listen(JobVectorEvent event) {
 
-        String jobId =  event.getJobId();
-        String uuidSource = "job-" + jobId;
-        UUID uuid = UUID.nameUUIDFromBytes(uuidSource.getBytes());
-
-        log.info("Received JobVectorEvent for jobId={}", jobId);
-        log.info("Received JobVectorEvent for jobId={}", jobId);
-        log.info("Received JobVectorEvent for jobId={}", jobId);
-        log.info("Received JobVectorEvent for jobId={}", jobId);
+        String uuid = buildUUID(event.getJobId());
 
         if (event.getEventType() == JobVectorEventType.DELETED) {
 
-            vectorStore.delete(List.of(uuid.toString()));
-
-            log.info("Deleted embedding for jobId={}", jobId);
+            vectorStore.delete(List.of(uuid));
+            log.info("Job vector deleted: {}", event.getJobId());
             return;
         }
 
         String text = jobTextBuilder.build(event);
+
         Document document = new Document(
-                uuid.toString(),
+                uuid,
                 text,
                 Map.of(
                         "type", "job",
-                        "jobId", jobId
+                        "jobId", event.getJobId()
                 )
         );
 
+        vectorStore.delete(List.of(uuid));
         vectorStore.add(List.of(document));
 
-        log.info("Stored/Updated embedding for jobId={}", jobId);
+        log.info("Job vector stored: {}", event.getJobId());
     }
 }

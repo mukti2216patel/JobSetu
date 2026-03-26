@@ -46,7 +46,6 @@ public class JobSearchEventConsumer {
                 .minExperience(event.getMinExperience())
                 .salaryMin(event.getSalaryMin())
                 .salaryMax(event.getSalaryMax())
-                .status(event.getStatus())
                 .createdAt(event.getCreatedAt())
                 .build();
 

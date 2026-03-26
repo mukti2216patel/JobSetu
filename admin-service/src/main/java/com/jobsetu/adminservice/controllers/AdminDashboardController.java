@@ -1,17 +1,15 @@
 package com.jobsetu.adminservice.controllers;
 
-import com.jobsetu.adminservice.dto.DashboardStatsDTO;
+import com.jobsetu.adminservice.dto.*;
 import com.jobsetu.adminservice.services.DashboardStatsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -19,7 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminDashboardController {
     private final DashboardStatsService statsService;
-    // Normal API
+
     @GetMapping("/stats")
     public Mono<DashboardStatsDTO> getStats() {
         return statsService.getStats();
@@ -29,5 +27,45 @@ public class AdminDashboardController {
     public Flux<DashboardStatsDTO> streamStats() {
         return Flux.interval(Duration.ofSeconds(10))
                 .flatMap(seq -> statsService.getStats());
+    }
+
+    @GetMapping(value = "/jobs/top/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<List<JobDTO>> streamTopJobs() {
+        return Flux.interval(Duration.ofSeconds(5))
+                .flatMap(seq -> statsService.getTopJobs());
+    }
+
+    @GetMapping(value = "/companies/top/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<List<CompanyStatsDTO>> streamTopCompanies() {
+        return Flux.interval(Duration.ofSeconds(5))
+                .flatMap(seq -> statsService.getTopCompanies());
+    }
+
+    @GetMapping(value = "/user-distribution/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<ProfileStatsDTO> streamUserDistribution() {
+        return Flux.interval(Duration.ofSeconds(15))
+                .flatMap(seq -> statsService.getUserDistribution());
+    }
+
+    @GetMapping("/activity")
+    public Mono<List<ActivityDTO>> getActivity() {
+        return statsService.getWeeklyActivity();
+    }
+
+    @GetMapping(value = "/users/recent", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<List<UserDTO>> getRecentUsers() {
+        return Flux.interval(Duration.ofSeconds(5))
+                .flatMap(seq -> statsService.getRecentUsers());
+    }
+
+    @DeleteMapping("/users/{id}")
+    public Mono<Void> deleteUser(@PathVariable Long id) {
+        return statsService.deleteUser(id);
+    }
+
+    @GetMapping("/recent-activities")
+    public Flux<List<AuditLogDTO>> getRecentActivities() {
+        return Flux.interval(Duration.ofSeconds(5))
+                .flatMap(seq -> statsService.getRecentActivities());
     }
 }

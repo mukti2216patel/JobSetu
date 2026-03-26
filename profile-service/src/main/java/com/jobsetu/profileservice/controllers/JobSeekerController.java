@@ -40,9 +40,9 @@ public class JobSeekerController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<JobSeekerDTO> getJobseekerProfile(@RequestHeader("X-USER-ID") String userId)
+    public ResponseEntity<JobSeekerDTO> getJobseekerProfile(@RequestHeader("X-USER-ID") Long userId)
     {
-       JobSeekerDTO jobSeekerDTO=  jobSeekerService.getJobseekerProfile(Long.valueOf(userId));
+       JobSeekerDTO jobSeekerDTO=  jobSeekerService.getJobseekerProfile(userId);
        return ResponseEntity.ok(jobSeekerDTO);
     }
 

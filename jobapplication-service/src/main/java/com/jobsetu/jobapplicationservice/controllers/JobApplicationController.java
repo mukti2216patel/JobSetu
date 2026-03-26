@@ -2,11 +2,13 @@ package com.jobsetu.jobapplicationservice.controllers;
 
 import com.jobsetu.jobapplicationservice.DTO.ApplyJobDTO;
 import com.jobsetu.jobapplicationservice.DTO.JobApplicationResponseDTO;
+import com.jobsetu.jobapplicationservice.DTO.StatsResponseDTO;
 import com.jobsetu.jobapplicationservice.services.JobApplicationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -80,4 +82,13 @@ public class JobApplicationController {
         return ResponseEntity.ok(jobApplicationService.getRecruiterApplicationsByJob(userId, jobId));
     }
 
+    @GetMapping("/stats/weekly")
+    public List<LocalDateTime> getWeeklyApplications() {
+        return jobApplicationService.getWeeklyApplications();
+    }
+
+    @GetMapping("/stats/total")
+    public StatsResponseDTO getTotalApplications() {
+        return jobApplicationService.getTotalApplications();
+    }
 }

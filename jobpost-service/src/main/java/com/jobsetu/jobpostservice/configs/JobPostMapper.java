@@ -19,7 +19,7 @@ public class JobPostMapper {
         dto.jobDescription(entity.getJobDescription());
         dto.jobCategory(entity.getJobCategory());
         dto.department(entity.getDepartment());
-
+        dto.applicationCount(entity.getApplicationCount());
         dto.country(entity.getCountry());
         dto.state(entity.getState());
         dto.city(entity.getCity());
@@ -33,6 +33,7 @@ public class JobPostMapper {
         dto.viewCount(entity.getViewCount());
         dto.minExperience(entity.getMinExperience());
         dto.languages(entity.getLanguages());
+        dto.activatedAt(entity.getActivatedAt());
 
         if (entity.getEducationRequirement() != null) {
             dto.minEducationLevel(

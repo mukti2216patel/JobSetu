@@ -1,9 +1,12 @@
 package com.jobsetu.auditservice.services;
 
+import com.jobsetu.auditservice.DTO.AuditLogDTO;
 import com.jobsetu.auditservice.entities.AuditLog;
 import com.jobsetu.auditservice.repositories.AuditLogRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -17,9 +20,11 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuditLogService {
 
     private final AuditLogRepository repository;
+    private final ModelMapper modelMapper;
 
     @Transactional
     public AuditLog createLog(AuditLog log) {
@@ -53,5 +58,30 @@ public class AuditLogService {
     public void cleanupOldLogs(int months) {
         Instant cutoff = Instant.now().minus(months, ChronoUnit.MONTHS);
         repository.deleteByTimestampBefore(cutoff);
+    }
+
+    public List<AuditLogDTO> getRecentActivities() {
+
+        log.info("Fetching recent audit activities...");
+
+        List<AuditLog> audits = repository.findTop10ByOrderByTimestampDesc();
+        log.debug("Total audit logs fetched from DB: {}", audits.size());
+
+        List<AuditLogDTO> dtos = new ArrayList<>();
+
+        for (AuditLog auditLog : audits) {
+
+            log.debug("Mapping audit log: id={}, action={}, entity={}",
+                    auditLog.getId(),
+                    auditLog.getAction(),
+                    auditLog.getEntityType());
+
+            AuditLogDTO auditLogDTO = modelMapper.map(auditLog, AuditLogDTO.class);
+            dtos.add(auditLogDTO);
+        }
+
+        log.info("Total audit DTOs prepared: {}", dtos.size());
+
+        return dtos;
     }
 }

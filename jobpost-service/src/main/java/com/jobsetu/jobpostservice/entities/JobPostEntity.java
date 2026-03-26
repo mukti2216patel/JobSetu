@@ -97,6 +97,8 @@ public class JobPostEntity {
 
     private Integer viewCount=0;
 
+    private Integer applicationCount=0;
+
     @Column(nullable = false)
     private Long recruiterId;
 

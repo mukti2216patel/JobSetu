@@ -90,7 +90,7 @@ public class JobSeekerService {
             jobSeekerEntity.setResumeUrl(fullUrl);
             JobSeekerEntity updatedEntity = jobSeekerRepository.save(jobSeekerEntity);
 
-            CandidateResumeDTO dto;
+            CandidateResumeDTO dto = new CandidateResumeDTO();
             try {
                 dto = resumeService.parseAndSaveResume(userId, file);
             } catch (Exception e) {

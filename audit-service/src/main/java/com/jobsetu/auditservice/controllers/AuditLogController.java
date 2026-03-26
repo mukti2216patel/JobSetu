@@ -1,5 +1,6 @@
 package com.jobsetu.auditservice.controllers;
 
+import com.jobsetu.auditservice.DTO.AuditLogDTO;
 import com.jobsetu.auditservice.entities.AuditLog;
 import com.jobsetu.auditservice.services.AuditLogService;
 import lombok.RequiredArgsConstructor;
@@ -16,20 +17,18 @@ import java.time.Instant;
 import java.util.List;
 
 @RestController
-@RequestMapping("/admin/audit")
+@RequestMapping("/api/v1/audit")
 @RequiredArgsConstructor
 @Validated
 public class AuditLogController {
 
     private final AuditLogService auditLogService;
 
-    /** Create a new audit log */
     @PostMapping
     public ResponseEntity<AuditLog> createLog(@RequestBody AuditLog log) {
         return ResponseEntity.ok(auditLogService.createLog(log));
     }
 
-    /** Get all logs for a specific entity (non-paginated) */
     @GetMapping("/logs")
     public ResponseEntity<List<AuditLog>> getLogs(
             @RequestParam String entityType,
@@ -39,7 +38,6 @@ public class AuditLogController {
         return ResponseEntity.ok(logs);
     }
 
-    /** Admin endpoint: Get logs with pagination & filters */
     @GetMapping("/logs/admin")
     public ResponseEntity<Page<AuditLog>> getAdminLogs(
             @RequestParam(required = false) String entityType,
@@ -55,10 +53,14 @@ public class AuditLogController {
         return ResponseEntity.ok(logs);
     }
 
-    /** Cleanup old logs manually */
     @DeleteMapping("/logs/cleanup")
     public ResponseEntity<String> cleanupLogs(@RequestParam(defaultValue = "6") int months) {
         auditLogService.cleanupOldLogs(months);
         return ResponseEntity.ok("Deleted audit logs older than " + months + " months.");
+    }
+
+    @GetMapping("/recent")
+    public List<AuditLogDTO> getRecentActivities() {
+        return auditLogService.getRecentActivities();
     }
 }

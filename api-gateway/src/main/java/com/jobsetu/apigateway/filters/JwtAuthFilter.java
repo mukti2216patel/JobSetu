@@ -25,31 +25,37 @@ public class JwtAuthFilter implements WebFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+
         String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        String token = (authHeader != null && authHeader.startsWith("Bearer "))
-                ? authHeader.substring(7)
-                : exchange.getRequest().getQueryParams().getFirst("token");
+
+        String token = null;
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7);
+        } else {
+            token = exchange.getRequest().getQueryParams().getFirst("token");
+        }
 
         if (token == null) {
             return chain.filter(exchange);
         }
 
+        log.info("Incoming token: {}", token);
+
         JwtAuthenticationToken authToken = new JwtAuthenticationToken(token);
 
         return authenticationManager.authenticate(authToken)
                 .flatMap(auth -> {
+
                     Map<String, Object> claims = (Map<String, Object>) auth.getPrincipal();
+
                     String userId = claims.get("id").toString();
                     String email = claims.get("sub").toString();
-                    log.info("Authenticated userId: {}", userId);
-                    log.info("Authorities: {}", auth.getAuthorities());
 
                     ServerWebExchange mutatedExchange = exchange.mutate()
                             .request(r -> r.headers(h -> {
-                                h.remove("X-USER-ID");
-                                h.remove("X-USER-EMAIL");
-                                h.add("X-USER-EMAIL" , email);
-                                h.add("X-USER-ID", userId);
+                                h.set("X-USER-ID", userId);
+                                h.set("X-USER-EMAIL", email);
                             }))
                             .build();
 
@@ -57,14 +63,9 @@ public class JwtAuthFilter implements WebFilter {
                             .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth));
                 })
                 .onErrorResume(e -> {
-                    log.warn("Authentication error: {}", e.getMessage());
+                    log.error("JWT Error: {}", e.getMessage());  // 🔥 IMPORTANT
                     exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                     return exchange.getResponse().setComplete();
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    log.warn("Authentication failed, returning 401");
-                    exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-                    return exchange.getResponse().setComplete();
-                }));
+                });
     }
 }

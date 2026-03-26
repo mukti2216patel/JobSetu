@@ -12,7 +12,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public final class AITagService {
+public class AITagService {
 
     private final OpenAiChatModel chatModel;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -53,7 +53,8 @@ public final class AITagService {
 
             int start = response.indexOf("{");
             int end = response.lastIndexOf("}");
-            if (start == -1 || end == -1 || end <= start) {
+
+            if (start == -1 || end == -1) {
                 throw new RuntimeException("AI did not return valid JSON");
             }
 
@@ -73,7 +74,6 @@ public final class AITagService {
             );
 
         } catch (Exception e) {
-            e.printStackTrace();
 
             return Map.of(
                     "skillsMatched", Collections.emptyList(),

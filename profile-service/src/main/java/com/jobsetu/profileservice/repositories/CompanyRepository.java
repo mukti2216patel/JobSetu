@@ -26,4 +26,6 @@ public interface CompanyRepository extends JpaRepository<CompanyEntity , Long> {
             @Param("start") OffsetDateTime start,
             @Param("end") OffsetDateTime end
     );
+
+    List<CompanyEntity> findTop10ByOrderByJobCountAsc();
 }

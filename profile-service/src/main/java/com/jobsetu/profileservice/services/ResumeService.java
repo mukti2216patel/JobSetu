@@ -92,7 +92,7 @@ IMPORTANT CALCULATION RULE:
 - If toDate is "Present", calculate till today.
 - If multiple experiences exist, sum durations.
 - If overlapping periods exist, do NOT double count overlap.
-- Return totalExperienceYears as a decimal number (example: 1.5).
+- Return totalExperienceYears as a decimal number (example: 1.5).must calculate this logically using current Date.
 Resume:
 %s
 """.formatted(resumeText);

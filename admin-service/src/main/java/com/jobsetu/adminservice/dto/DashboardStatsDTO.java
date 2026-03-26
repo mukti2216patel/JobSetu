@@ -11,5 +11,6 @@ public class DashboardStatsDTO {
     private StatsResponseDTO users;
     private StatsResponseDTO activeJobs;
     private StatsResponseDTO pendingCompanies;
+    private StatsResponseDTO totalApplications;
 }
 

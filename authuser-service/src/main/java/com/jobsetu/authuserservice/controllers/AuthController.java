@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -81,6 +82,13 @@ public class AuthController {
         return ResponseEntity.ok("Profile updated sucessfully");
     }
 
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable("userId") Long userId) {
+        authService.deleteUser(userId);
+        return ResponseEntity.ok("User deleted successfully");
+    }
+
+
     @GetMapping("/switch-role")
     public ResponseEntity<String> changeRole(@RequestHeader("X-USER-ID") String userId)
     {
@@ -91,6 +99,11 @@ public class AuthController {
     public ResponseEntity<StatsResponseDTO>  totalCountOfUsers()
     {
         return ResponseEntity.ok(authService.getUserStats());
+    }
+
+    @GetMapping("/users/recent")
+    public ResponseEntity<List<RecentUserDTO>> getRecentUsers() {
+        return ResponseEntity.ok(authService.getRecentUsers());
     }
 
 }
