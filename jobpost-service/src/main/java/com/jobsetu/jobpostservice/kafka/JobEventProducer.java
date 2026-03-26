@@ -14,18 +14,8 @@ public class JobEventProducer {
 
     private final KafkaTemplate<String, Object> jobKafkaTemplate;
 
-    public void sendJobDocumentCreated(JobDocumentCreatedEvent jobDocumentCreatedEvent)
-    {
-        jobKafkaTemplate.send("job.document.created" , jobDocumentCreatedEvent);
-    }
-
     public void sendJobCreated(JobCreatedEvent  jobCreatedEvent)
     {
         jobKafkaTemplate.send("job.created" , jobCreatedEvent);
-    }
-
-    public void sendJobDeleted(JobDocumentDeletedEvent jobDocumentDeletedEvent)
-    {
-        jobKafkaTemplate.send("job.document.deleted" , jobDocumentDeletedEvent);
     }
 }

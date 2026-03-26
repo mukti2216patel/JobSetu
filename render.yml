@@ -1,0 +1,140 @@
+services:
+  # 1. Config Server
+  - type: web
+    name: config-server
+    env: java
+    branch: main
+    rootDirectory: config-server
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\config-server-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 2. Discovery Service (Eureka)
+  - type: web
+    name: discovery-service
+    env: java
+    branch: main
+    rootDirectory: discovery-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\discovery-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 3. Admin Service
+  - type: web
+    name: admin-service
+    env: java
+    branch: main
+    rootDirectory: admin-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\admin-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 4. AI Matching Service
+  - type: web
+    name: aimatching-service
+    env: java
+    branch: main
+    rootDirectory: aimatching-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\aimatching-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 5. Audit Service
+  - type: web
+    name: audit-service
+    env: java
+    branch: main
+    rootDirectory: audit-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\audit-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 6. Authuser Service
+  - type: web
+    name: authuser-service
+    env: java
+    branch: main
+    rootDirectory: authuser-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\authuser-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 7. Job Application Service
+  - type: web
+    name: jobapplication-service
+    env: java
+    branch: main
+    rootDirectory: jobapplication-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\jobapplication-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 8. Job Post Service
+  - type: web
+    name: jobpost-service
+    env: java
+    branch: main
+    rootDirectory: jobpost-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\jobpost-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 9. Profile Service
+  - type: web
+    name: profile-service
+    env: java
+    branch: main
+    rootDirectory: profile-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\profile-service-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: false
+
+  # 10. API Gateway (Public)
+  - type: web
+    name: api-gateway
+    env: java
+    branch: main
+    rootDirectory: api-gateway
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar .\target\api-gateway-0.0.1-SNAPSHOT.jar
+    cpu: 0.5
+    memory: 512Mi
+    plan: free
+    autoDeploy: true
+    public: true

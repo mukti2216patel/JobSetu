@@ -42,6 +42,7 @@
         <option value="$PROJECT_DIR$/AuthShared/pom.xml" />
         <option value="$PROJECT_DIR$/authshared/pom.xml" />
         <option value="$PROJECT_DIR$/eureka-discovery/pom.xml" />
+        <option value="$PROJECT_DIR$/jobsearch-service/pom.xml" />
       </set>
     </option>
   </component>

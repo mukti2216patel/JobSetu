@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .cors(cors -> cors.configurationSource(exchange -> {
                     CorsConfiguration config = new CorsConfiguration();
-//                    config.addAllowedOrigin("https://job-setu-frontend.vercel.app");
+                    config.addAllowedOrigin("https://job-setu-frontend.vercel.app");
                     config.addAllowedOrigin("http://localhost:3000");
                     config.addAllowedMethod("*");
                     config.addAllowedHeader("*");

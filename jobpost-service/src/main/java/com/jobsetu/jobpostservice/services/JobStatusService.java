@@ -63,33 +63,6 @@ public class JobStatusService {
         job.setActivatedAt(LocalDateTime.now());
         jobPostRepository.save(job);
 
-        JobDocumentCreatedEvent event = JobDocumentCreatedEvent.newBuilder()
-                .setId(job.getId().toString())
-                .setJobTitle(safeString(job.getJobTitle()))
-                .setJobDescription(job.getJobDescription() != null ? job.getJobDescription() : null)
-                .setTags(job.getTags() != null ? job.getTags() : java.util.Collections.emptyList())
-                .setCompanyName(safeString(job.getCompanyName())) // required
-                .setDepartment(job.getDepartment() != null ? job.getDepartment() : null)
-                .setCountry(safeString(job.getCountry()))
-                .setState(job.getState() != null ? job.getState() : null)
-                .setCity(job.getCity() != null ? job.getCity() : null)
-                .setWorkMode(safeString(job.getWorkMode().toString()))
-                .setJobType(safeString(job.getJobType().toString()))
-                .setMinExperience(job.getMinExperience() != null ? job.getMinExperience() : 0)
-                .setSalaryMin(job.getSalaryMin() != null ? job.getSalaryMin().doubleValue() : null)
-                .setSalaryMax(job.getSalaryMax() != null ? job.getSalaryMax().doubleValue() : null)
-                .setStatus(safeString(job.getStatus().toString()))
-                .setCreatedAt(System.currentTimeMillis())
-                .setExpiryAt(job.getJobExpiryDate() != null
-                        ? job.getJobExpiryDate()
-                        .atStartOfDay(ZoneId.systemDefault())
-                        .toInstant()
-                        .toEpochMilli()
-                        : System.currentTimeMillis())
-                .build();
-
-        jobEventProducer.sendJobDocumentCreated(event);
-
         JobCreatedEvent jobCreatedEvent = new JobCreatedEvent();
         jobCreatedEvent.setJobId(job.getId());
         jobCreatedEvent.setCompanyId(job.getCompanyId());
@@ -148,13 +121,6 @@ public class JobStatusService {
         job.setExpiredAt(LocalDateTime.now());
 
         jobPostRepository.save(job);
-
-        JobDocumentDeletedEvent event = JobDocumentDeletedEvent.newBuilder()
-                .setId(job.getId().toString())
-                .setExpiredAt(Instant.now().toEpochMilli())
-                .build();
-
-        jobEventProducer.sendJobDeleted(event);
 
         auditServiceProducer.send(
                 AuditLogEvent.newBuilder()

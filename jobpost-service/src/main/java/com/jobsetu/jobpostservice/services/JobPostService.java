@@ -5,12 +5,12 @@ import com.jobsetu.auditcommon.AuditEntityType;
 import com.jobsetu.auditcommon.AuditServiceName;
 import com.jobsetu.auditcommon.AuditServiceProducer;
 import com.jobsetu.auditcommon.avro.AuditLogEvent;
-import com.jobsetu.events.JobDocumentDeletedEvent;
+
 import com.jobsetu.jobpostservice.DTO.*;
 import com.jobsetu.jobpostservice.client.ProfileClient;
 import com.jobsetu.jobpostservice.configs.JobPostMapper;
 import com.jobsetu.jobpostservice.entities.*;
-import com.jobsetu.jobpostservice.kafka.JobEventProducer;
+
 import com.jobsetu.jobpostservice.repositories.JobPostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,6 @@ public class JobPostService {
     private final JobPostRepository jobPostRepository;
     private final ProfileClient profileClient;
     private final AuditServiceProducer auditProducer;
-    private final JobEventProducer jobEventProducer;
 
     @Transactional
     public JobPostEntity createJob(PostJobRequestDTO dto, String userId) {
@@ -76,12 +75,6 @@ public class JobPostService {
                 .setAction(AuditActionType.JOB_DELETED.name())
                 .setTimestamp(System.currentTimeMillis())
                 .setServiceName(AuditServiceName.JOBPOSTSERVICE.name())
-                .build()
-        );
-
-        jobEventProducer.sendJobDeleted(JobDocumentDeletedEvent.newBuilder()
-                .setId(jobId)
-                .setExpiredAt(Instant.now().toEpochMilli())
                 .build()
         );
 
