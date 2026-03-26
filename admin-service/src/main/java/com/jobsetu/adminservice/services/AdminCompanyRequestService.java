@@ -66,7 +66,7 @@ public class AdminCompanyRequestService {
                         .setPerformedBy("ADMIN")
                 .build());
 
-        log.info("Company approved and verification event sent for companyId: {}", request.getCompanyId());
+        log.info(" verification event sent for companyId: {}", request.getCompanyId());
     }
 
     @Transactional
@@ -97,7 +97,7 @@ public class AdminCompanyRequestService {
                 .setPerformedBy("ADMIN")
                 .build());
 
-        log.info("Company rejected and verification event sent for companyId: {}", request.getCompanyId());
+        log.info("Company rejected verification event sent for companyId: {}", request.getCompanyId());
     }
 
     public List<AdminCompanyRequest> findByStatus(AdminCompanyRequest.Status status) {

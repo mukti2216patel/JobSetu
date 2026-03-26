@@ -97,7 +97,7 @@ public class DashboardStatsService {
     }
 
     public Mono<List<AuditLogDTO>> getRecentActivities() {
-        log.info("calling audit recent activites");
+
         return auditClient.getRecentActivities();
     }
 }

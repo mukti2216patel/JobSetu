@@ -26,10 +26,10 @@ public class AdminService {
         log.info("password : {}" , password);
 
         AdminEntity admin = adminRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Invalid email "));
+                .orElseThrow(() -> new RuntimeException("Invalid email address"));
 
         if (!passwordEncoder.matches(password, admin.getPwd())) {
-            throw new RuntimeException("Invalid password");
+            throw new RuntimeException("Invalid password please enter again");
         }
 
         Map<String , Object> claims = new HashMap<>();
