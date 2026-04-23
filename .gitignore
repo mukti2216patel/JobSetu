@@ -1,4 +1,4 @@
 .vercel
 .env
-docker-compose.yml
+#docker-compose.yml
 .env*.local
