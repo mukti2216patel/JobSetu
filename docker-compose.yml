@@ -111,6 +111,8 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - SPRING_CLOUD_CONFIG_SERVER_GIT_REFRESHRATE=60
       - SPRING_CLOUD_CONFIG_SERVER_GIT_TIMEOUT=30
+      - GIT_USERNAME=mukti2216patel
+      - GIT_PASSWORD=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
     networks:
       - jobsetu-net
 
