@@ -1,0 +1,7 @@
+com\jobsetu\auditcommon\AuditActionType.class
+com\jobsetu\auditcommon\AuditServiceProducer.class
+com\jobsetu\auditcommon\avro\AuditLogEvent$Builder.class
+com\jobsetu\auditcommon\AuditEntityType.class
+com\jobsetu\auditcommon\avro\AuditLogEvent.class
+com\jobsetu\auditcommon\AuditServiceName.class
+com\jobsetu\auditcommon\config\AuditKafkaProducerConfig.class
