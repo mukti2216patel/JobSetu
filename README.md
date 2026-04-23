@@ -151,4 +151,4 @@ Note: AI results depend on input quality and may not always be fully accurate.
 
 ## 📜 License
 
-This project is developed for academic purposes.
+This project is developed for academic purposes and learning more .
