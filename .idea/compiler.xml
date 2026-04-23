@@ -11,12 +11,8 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="config-server" />
-        <module name="jobpost-service" />
         <module name="authuser-service" />
-        <module name="audit-service" />
         <module name="api-gateway" />
-        <module name="aimatching-service" />
-        <module name="jobapplication-service" />
         <module name="Shared" />
         <module name="discovery-service" />
       </profile>
@@ -28,15 +24,19 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
         <module name="profile-service" />
-        <module name="admin-service" />
         <module name="audit-common" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="admin-service" target="17" />
+      <module name="aimatching-service" target="17" />
+      <module name="audit-service" target="17" />
       <module name="AuthService" target="17" />
       <module name="authshared" target="17" />
       <module name="AuthShared" target="17" />
       <module name="eureka-discovery" target="17" />
+      <module name="jobapplication-service" target="17" />
+      <module name="jobpost-service" target="17" />
       <module name="jobsearch-service" target="17" />
     </bytecodeTargetLevel>
   </component>
